@@ -157,6 +157,8 @@ fetch(GAS_API_URL + "?func=get_article_text&newsId=" + newsId)
         '<img src="' + imageUrl + '" alt="">' +
         paragrafHTML;
       if (window.markerAttach) window.markerAttach();
+    } else {
+      throw new Error(data.message);
     }
   })
   .catch(function(error) {

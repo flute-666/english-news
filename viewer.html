@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -93,28 +93,27 @@ body.draw .paper{user-select:none;-webkit-user-select:none;-webkit-touch-callout
     <div class="tabs">
       <button class="tool" data-tool="pen" aria-pressed="true">🖊️ Pen</button>
       <button class="tool" data-tool="hl" aria-pressed="false">🖍️ Marker</button>
-      <button class="tool" data-tool="px" aria-pressed="false">🧽 ピクセル</button>
-      <button class="tool" data-tool="obj" aria-pressed="false">🧽 線ごと</button>
+      <button class="tool" data-tool="px" aria-pressed="false">🧽 Pixel</button>
     </div>
     <div class="grp" id="colors">
-      <button class="sw" data-c="#e03131" style="background:#e03131" aria-label="赤" aria-pressed="true"></button>
-      <button class="sw" data-c="#1971c2" style="background:#1971c2" aria-label="青" aria-pressed="false"></button>
-      <button class="sw" data-c="#2f9e44" style="background:#2f9e44" aria-label="緑" aria-pressed="false"></button>
-      <button class="sw" data-c="#f2c200" style="background:#f2c200" aria-label="黄" aria-pressed="false"></button>
+      <button class="sw" data-c="#e03131" style="background:#e03131" aria-label="red" aria-pressed="true"></button>
+      <button class="sw" data-c="#1971c2" style="background:#1971c2" aria-label="blue" aria-pressed="false"></button>
+      <button class="sw" data-c="#2f9e44" style="background:#2f9e44" aria-label="green" aria-pressed="false"></button>
+      <button class="sw" data-c="#f2c200" style="background:#f2c200" aria-label="yellow" aria-pressed="false"></button>
     </div>
     <div class="grp" id="sizes" hidden>
-      <span class="lbl">太さ</span>
-      <button class="size" data-s="10" aria-pressed="false"><span class="dot" style="width:8px;height:8px"></span> 細</button>
-      <button class="size" data-s="24" aria-pressed="true"><span class="dot" style="width:14px;height:14px"></span> 中</button>
-      <button class="size" data-s="48" aria-pressed="false"><span class="dot" style="width:22px;height:22px"></span> 太</button>
+      <span class="lbl">Thickness</span>
+      <button class="size" data-s="10" aria-pressed="false"><span class="dot" style="width:8px;height:8px"></span>thin</button>
+      <button class="size" data-s="24" aria-pressed="true"><span class="dot" style="width:14px;height:14px"></span> medium</button>
+      <button class="size" data-s="48" aria-pressed="false"><span class="dot" style="width:22px;height:22px"></span> thick</button>
     </div>
     <div class="acts">
-      <button class="act" id="undo">↩ 戻す</button>
+      <button class="act" id="undo">↩ Undo</button>
       <button class="act" id="clear">All Clear</button>
     </div>
   </div>
   <div class="row">
-    <button id="menu" aria-label="メニュー" aria-expanded="false">🖊️</button>
+    <button id="menu" aria-label="Menu" aria-expanded="false">🖊️</button>
     <button id="mode" aria-pressed="false">✋ Scroll</button>
   </div>
 </div>
@@ -126,154 +125,106 @@ var GAS_API_URL = "https://script.google.com/macros/s/AKfycbzs5vo-eVynRnhZcid0vw
 var params = new URLSearchParams(window.location.search);
 var newsId = params.get('newsId') || "";
 
-var index1
-var index2
-
 fetch(GAS_API_URL + "?func=get_article_text&newsId=" + newsId)
   .then(function(res) { return res.json(); })
   .then(function(data) {
     if (data.success) {
       const element = document.getElementById("paper")
       
-      const titleHTML = '<h1>' + decodeURIComponent(data.result.title) + '</h1>';
-      const imageUrl = decodeURIComponent(data.result.urlToImage);
-      const articleBody = decodeURIComponent(data.result.content);
+      const resultTitle = decodeURIComponent(data.result.title);
+      const resultNewsId = decodeURIComponent(data.result.newsId);
+      const resultPublishedAt = decodeURIComponent(data.result.publishedAt);
+      const resultAuthor = decodeURIComponent(data.result.author);
+      const resultUrl = decodeURIComponent(data.result.url);
+      const resultUrlToImage = decodeURIComponent(data.result.urlToImage);
+      const resultContent = decodeURIComponent(data.result.content);
+
+      const titleHTML = '<h1>' + resultTitle + '</h1>';
+      const imageUrl = resultUrlToImage;
+      const articleBody = resultContent;
       const paragrafs = articleBody.split('\n\n');
-      const publishedAt = new Date(decodeURIComponent(data.result.publishedAt));        
+      const publishedAt = new Date(resultPublishedAt);
+
       const paragrafHTML = paragrafs.map(graf => {
-        return '<p>' + decodeURIComponent(graf).replace(/[A-Za-z]+(?:['’-][A-Za-z]+)*/g, function(word){ return '<span class="dict-word">' + word + '</span>'; }) + '</p>';
+        return '<p>' + graf.replace(/[A-Za-z]+(?:['’-][A-Za-z]+)*/g, function(word){ return '<span class="dict-word">' + word + '</span>'; }) + '</p>';
       }).join("");
+
       const publishedString = publishedAt.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })
       element.className = 'paper';
       element.innerHTML =
         titleHTML +
-        '<p class="meta">By ' + decodeURIComponent(data.result.author) + '&nbsp;|&nbsp; Published ' + publishedString + '</p>' +
+        '<p class="meta">By ' + resultAuthor + '&nbsp;|&nbsp; Published ' + publishedString + '</p>' +
         '<img src="' + imageUrl + '" alt="">' +
         paragrafHTML;
       if (window.markerAttach) window.markerAttach();
     }
   })
-  .catch(function() {
+  .catch(function(error) {
+    console.error('Error fetching article:', error);
     var el = document.getElementById('paper');
     if (el) el.textContent = 'I could not load the article.';
   });
   
 (function(){
-  var dict=null, pop=document.getElementById('dictPop'), head=document.getElementById('dictHead'), body=document.getElementById('dictBody');
+  var pop=document.getElementById('dictPop'), head=document.getElementById('dictHead'), body=document.getElementById('dictBody');
   
   function norm(v) {
     return String( v || '').trim().toLowerCase().replace(/^to /,'');
   }
   
   function lookup(key){
-    if(!dict)return null;
-    if(typeof dict==='object'){
-      if (dict.hasOwnProperty(key)) {
-        return dict[key];
-      }
-      var indexDict
-      var firstChar = key.slice(1,2);
-      
-      if (firstChar < 'n') {
-        if (index1) {indexDict = index1;}
-        else {
-        fetch('./eng_part1_index.json')
-          .then(r => {
-            if (!r.ok) { throw Error(); }
-            return r.json()
-          })
-          .then(d => { [index1, indexDict] = [d, d];})
-          .catch(e => { index1 = null; });
-        } 
-      } else {
-        if (index2) {
-          indexDict = index2
+    return fetch(GAS_API_URL + "?func=get_meaning&word=" + encodeURIComponent(key))
+      .then(res => res.json())
+      .then(data => {
+        if (data.success) {
+          if (data.found) {
+            return data.data;
+          } else {
+            return undefined;
+          }
         } else {
-          fetch('./eng_part2_index.json')
-            .then(r => {
-              if (!r.ok) {
-                throw Error();
-              }
-              return r.json();
-          })
-            .then(d => { 
-              console.log(d);
-              index2 = d;
-              indexDict = d;
-              console.log(indexDict);
-            })
-            .catch(e => { index2 = null;});
+          return undefined;
         }
-      }
-      if (indexDict && indexDict.hasOwnProperty(key)) {
-        var words = Object.values(indexDict[key])
-        var set = new Set(words.reduce( (newArr,elem) => {
-          return  newArr.concat(elem)
-        }, [] ));
-        return dict[set[0]];
-      }
-    } 
-    return null;
+      });
   }
   
-  function show(word){
-    var entry = lookup(norm(word)); 
+  async function show(word){
+    var entry;
     head.textContent=word; 
     body.replaceChildren();
-    
-    if (!dict) {
-      body.textContent = '辞書を読み込めませんでした。';
-    } else if (entry==null) {
-      body.textContent='辞書に見つかりませんでした。';
-    } else if (typeof entry==='string') {
-      body.textContent=entry;
-    } else if (Array.isArray(entry)) {
-      body.textContent=entry.map(x => {
-      return typeof x==='string' 
-        ? x
-        : JSON.stringify(x);
-    }).join('\n');
-    } else {
-      var meaning = entry.meaning || entry.meanings || entry.definition || entry.japanese || entry.translation || entry.gloss || entry.def || entry.explanation;
-      if (meaning==null) {
-        meaning = Object.keys(entry).filter(k => {
-          return !['word','headword','term','expression'].includes(k);}).map(k => {
-            return k+': '+(Array.isArray(entry[k])?entry[k].join(' / '):entry[k]);
-          }).join('\n');
-      }
-      body.textContent=Array.isArray(meaning)?meaning.join('\n'):String(meaning||'意味の情報がありません。');}
+    body.textContent='Looking up…';
     pop.hidden=false;
+
+    try {
+      entry=await lookup(norm(word));
+    } catch (error) {
+      entry=undefined;
+    }
+
+    if(pop.hidden) return;
+    if (entry == undefined) {
+      body.textContent = 'the word not found in dictionary.';
+    } else {
+      body.textContent = entry;
+    }
   }
   
-  fetch('./ejdict.json')
-    .then(function(r){
-      if(!r.ok) throw Error();
-      return r.json();
-    })
-    .then(function(d){dict=d;})
-    .catch(function(){dict=null;});
-  
   document.getElementById('paper').addEventListener(
-    'click',function(e){ 
-      if(document.body.classList.contains('draw')) return;
+    'click',(e) => { 
+      if (document.body.classList.contains('draw')) return;
+
       var el=e.target.closest('.dict-word');
-      if(el)show(el.textContent);
+      if (el) show(el.textContent);
     }
   );
-  document.getElementById('dictClose').addEventListener('click',function(){pop.hidden=true;});
-  document.getElementById('paper').addEventListener('dblclick',function(e){
-    if(document.body.classList.contains('draw') || e.target.closest('canvas')) return;
-    var range=document.caretRangeFromPoint 
-      ? document.caretRangeFromPoint(e.clientX,e.clientY)
-      :null;
-    if (!range) return;
-    var node=range.startContainer;
-    if(node.nodeType!==3) return;
-    var text=node.nodeValue, i=range.startOffset, re=/[A-Za-z]+(?:['’-][A-Za-z]+)*/g,m;
-    while ((m=re.exec(text))) if(i>=m.index&&i<=m.index+m[0].length) {show(m[0]);return;}
+
+  document.getElementById('dictClose').addEventListener('click',() => {
+    entry=null;
+    pop.hidden=true;
   });
 })();
-(function(){
+
+(function(){ // painting
   var paper=document.getElementById('paper'), cv=document.createElement('canvas'), ctx=cv.getContext('2d');
   paper.appendChild(cv);
   var KEY='reading-marker-strokes-v1:'+newsId, strokes=[], cur=null, tool='pen', color='#e03131', esize=24, drawMode=false, dpr=window.devicePixelRatio||1;
@@ -303,7 +254,8 @@ fetch(GAS_API_URL + "?func=get_article_text&newsId=" + newsId)
   function redraw(){
     ctx.setTransform(dpr,0,0,dpr,0,0);
     ctx.clearRect(0,0,cv.width/dpr,cv.height/dpr);
-    strokes.forEach(paint); if(cur&&cur.p) paint(cur);
+    strokes.forEach(paint); 
+    if(cur&&cur.p) paint(cur);
   }
   function pos(e){
     var r=cv.getBoundingClientRect();
@@ -355,31 +307,41 @@ fetch(GAS_API_URL + "?func=get_article_text&newsId=" + newsId)
     panel.hidden=!open; menuBtn.setAttribute('aria-expanded',open);
     menuBtn.textContent=open?'✕':ICON[tool];
   }
-  modeBtn.onclick=function(){ setMode(!drawMode); };
-  menuBtn.onclick=function(){ setMenu(panel.hidden); };
+  modeBtn.onclick = () => { setMode(!drawMode); };
+  menuBtn.onclick = () => { setMenu(panel.hidden); };
 
-  document.querySelectorAll('.tool').forEach(function(b){
-    b.onclick=function(){
+  document.querySelectorAll('.tool').forEach(b => {
+    b.onclick = () => {
       tool=b.dataset.tool;
-      document.querySelectorAll('.tool').forEach(function(x){x.setAttribute('aria-pressed',x===b);});
+      document.querySelectorAll('.tool').forEach(x => {
+        x.setAttribute('aria-pressed',x===b);
+      });
+      
       sizes.hidden=(tool!=='px');
       colorsEl.hidden=(tool==='px'||tool==='obj');
       setMode(true);
     };
   });
-  document.querySelectorAll('.size').forEach(function(b){
-    b.onclick=function(){
+  document.querySelectorAll('.size').forEach(b =>{
+    b.onclick = () =>{
       esize=+b.dataset.s;
-      document.querySelectorAll('.size').forEach(function(x){x.setAttribute('aria-pressed',x===b);});
+      document.querySelectorAll('.size').forEach(x => {
+        x.setAttribute('aria-pressed',x===b);
+      });
     };
   });
-  document.querySelectorAll('.sw').forEach(function(b){
-    b.onclick=function(){
+
+  document.querySelectorAll('.sw').forEach(b => {
+    b.onclick = () => {
       color=b.dataset.c;
-      document.querySelectorAll('.sw').forEach(function(x){x.setAttribute('aria-pressed',x===b);});
-      if(tool!=='pen'&&tool!=='hl') document.querySelector('[data-tool="pen"]').click(); else setMode(true);
+      document.querySelectorAll('.sw').forEach(x =>{
+        x.setAttribute('aria-pressed',x===b);
+      });
+      if (tool !== 'pen' && tool !== 'hl') document.querySelector('[data-tool="pen"]').click(); 
+      else setMode(true);
     };
   });
+
   document.getElementById('undo').onclick=function(){ strokes.pop(); redraw(); save(); };
   document.getElementById('clear').onclick=function(){
     if(strokes.length && confirm('Are you sure you want to delete all?')){ strokes=[]; redraw(); save(); }

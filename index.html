@@ -149,7 +149,7 @@ const GAS_API_URL = async () => {
 };
 const NEWS_BASE_URL = "./viewer.html";
 
-fetch(await GAS_API_URL() + "?func=get_readable_news")
+fetch(await GAS_API_URL + "?func=get_readable_news")
   .then(function(res) {return res.json(); })
   .then(function(data) {
     if (data.success) {

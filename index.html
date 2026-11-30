@@ -142,7 +142,11 @@ footer p{margin:0}
 
 <script>
 
-const GAS_API_URL = env.GAS_API_URL //"https://script.google.com/macros/s/AKfycbzs5vo-eVynRnhZcid0vwdh-ed1UXA5HRCifz8VhSqFLlJJeP_EognKisBARo4cC6vEaw/exec";
+const GAS_API_URL = async () => {
+  const response = await fetch('/api/gas-url');
+  const data = await response.json();
+  return data.GAS_API_URL;
+};
 const NEWS_BASE_URL = "./viewer.html";
 
 fetch(GAS_API_URL + "?func=get_readable_news")

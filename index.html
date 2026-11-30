@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>News for English Learners</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f3f5f8; --surface:#ffffff; --ink:#141b26; --sub:#5a6676; --line:#dfe3ea; --rule:#141b26;
+  --brand:#0b3b8c; --up:#1c8a4e; --down:#d6202f;
+  --sans:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,system-ui,sans-serif;
+  --serif:"Newsreader",Georgia,"Times New Roman","Noto Sans JP",serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b0f15; --surface:#11161e; --ink:#e8edf4; --sub:#93a1b5; --line:#263040; --rule:#e8edf4;
+    --brand:#7aa7ff; --up:#4cc38a; --down:#ff6b78; color-scheme:dark;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--surface);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.65;
+  padding-top:env(safe-area-inset-top,0px)}
+a{color:inherit;text-decoration:none}
+a:hover h2,a:hover h3,a:hover .t{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+a:focus-visible{outline:3px solid var(--brand);outline-offset:3px;border-radius:2px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+@media (min-width:700px){.wrap{padding:0 32px}}
+
+/* masthead */
+.topline{display:flex;justify-content:space-between;gap:12px;padding:10px 0;font-size:.78rem;color:var(--sub);letter-spacing:.02em;border-bottom:1px solid var(--line)}
+.logo{display:block;text-align:center;padding:22px 0 18px;border-bottom:4px double var(--rule)}
+.logo b{display:block;font-family:var(--serif);font-weight:700;font-size:clamp(1.9rem,7vw,3.3rem);line-height:1.1;letter-spacing:-.01em;color:var(--ink)}
+.logo small{display:block;margin-top:8px;font-family:var(--serif);font-style:italic;font-size:clamp(.85rem,2.4vw,1rem);color:var(--sub)}
+
+/* layout */
+main{padding:32px 0 56px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:0 40px}
+@media (max-width:900px){.grid{grid-template-columns:1fr}}
+aside{border-left:1px solid var(--line);padding-left:40px}
+@media (max-width:900px){aside{border-left:0;padding-left:0;margin-top:40px}}
+
+img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;border-radius:3px;background:var(--line)}
+.hero img{aspect-ratio:16/9}
+.hero h2{font-family:var(--serif);font-size:clamp(1.8rem,4.4vw,2.7rem);line-height:1.15;letter-spacing:-.012em;font-weight:700;margin:18px 0 12px}
+.hero p{font-family:var(--serif);font-size:1.15rem;line-height:1.6;color:var(--sub);margin:0;
+  display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.meta{font-size:.78rem;color:var(--sub);letter-spacing:.02em;margin-top:10px}
+
+/* loading placeholders */
+.hero:empty{aspect-ratio:16/10}
+.hero:empty,.sub-hero:empty{min-height:220px;background:var(--bg);border-radius:3px;animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.55}}
+@media (prefers-reduced-motion:reduce){.hero:empty,.sub-hero:empty{animation:none}}
+
+.sub-hero{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:36px;padding-top:24px;border-top:2px solid var(--rule)}
+.sub-hero h3{font-family:var(--serif);font-size:1.15rem;line-height:1.3;font-weight:600;margin:12px 0 0;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+@media (max-width:640px){
+  .sub-hero{grid-template-columns:1fr;gap:0}
+  .sub-hero a{display:grid;grid-template-columns:112px 1fr;grid-template-rows:auto 1fr;column-gap:16px;padding:16px 0;border-top:1px solid var(--line)}
+  .sub-hero a:first-child{border-top:0;padding-top:0}
+  .sub-hero img{grid-row:1 / 3;aspect-ratio:1/1;height:112px}
+  .sub-hero h3{margin:0;font-size:1.05rem}
+  .sub-hero .meta{margin-top:6px;align-self:start}
+}
+
+/* sidebar */
+aside section{margin-bottom:36px}
+aside h2{font-size:.76rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;margin:0 0 6px;padding-top:10px;border-top:2px solid var(--rule)}
+.rank{list-style:none;margin:0;padding:0;counter-reset:r}
+.rank li{counter-increment:r;display:flex;gap:14px;padding:14px 0;border-top:1px solid var(--line);align-items:baseline}
+.rank li:first-child{border-top:0}
+.rank li::before{content:counter(r);flex:none;width:1.1em;text-align:center;font-family:var(--serif);font-weight:700;font-size:1.6rem;line-height:1;color:var(--line)}
+.rank li:nth-child(-n+3)::before{color:var(--brand)}
+.rank .t{font-family:var(--serif);font-size:1.02rem;font-weight:600;line-height:1.35;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.markets{display:grid;grid-template-columns:1fr auto;gap:0 12px;font-size:.9rem;margin:0}
+.markets dt,.markets dd{padding:9px 0;border-top:1px solid var(--line)}
+.markets dt:first-of-type,.markets dd:first-of-type{border-top:0}
+.markets dt{color:var(--sub)}
+.markets dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.up{color:var(--up);font-weight:500}.down{color:var(--down);font-weight:500}
+.weather{display:flex;align-items:center;gap:14px;padding-top:8px}
+.weather .big{font-size:2.4rem;line-height:1}
+.weather .meta{margin-top:2px}
+
+footer{background:var(--bg);border-top:1px solid var(--line);padding:28px 0 calc(28px + env(safe-area-inset-bottom,0px));font-size:.82rem;color:var(--sub)}
+footer ul{list-style:none;display:flex;flex-wrap:wrap;gap:6px 24px;padding:0;margin:0 0 14px}
+footer a:hover{color:var(--ink);text-decoration:underline}
+footer p{margin:0}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="topline"><span id="today"></span><span>Last updated <span id="time"></span></span></div>
+    <a class="logo" href="#"><b>News for English Learners</b><small>A dream of making an impact on the global stage</small></a>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="grid">
+    <div>
+      <article class="hero" id="hero"></article>
+      <div class="sub-hero" id="sub-hero"></div>
+    </div>
+
+    <aside>
+      <section>
+        <h2>Access Ranking</h2>
+        <ol class="rank" id="rank">
+        </ol>
+      </section>
+      <section>
+        <h2>Market</h2>
+        <dl class="markets">
+          <dt>日経平均</dt><dd>38,420.15 <span class="up">▲0.62%</span></dd>
+          <dt>TOPIX</dt><dd>2,731.08 <span class="up">▲0.41%</span></dd>
+          <dt>ドル/円</dt><dd>148.32 <span class="down">▼0.18%</span></dd>
+        </dl>
+      </section>
+      <section>
+        <h2>Weather</h2>
+        <div class="weather"><span class="big">🌦️</span><div><b>東京: 曇りのち雨</b><br><span class="meta">最高 16℃ / 最低 9℃・降水確率 70%</span></div></div>
+      </section>
+    </aside>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <ul><li><a href="#">About Us</a></li><li><a href="#">Terms of Use</a></li><li><a href="#">Privacy Policy</a></li><li><a href="#">Contact Us</a></li></ul>
+    <p>© News for English Learners</p>
+  </div>
+</footer>
+
+<script>
+
+const GAS_API_URL = "https://script.google.com/macros/s/AKfycbzs5vo-eVynRnhZcid0vwdh-ed1UXA5HRCifz8VhSqFLlJJeP_EognKisBARo4cC6vEaw/exec";
+const NEWS_BASE_URL = "./viewer.html";
+
+fetch(GAS_API_URL + "?func=get_readable_news")
+  .then(function(res) {return res.json(); })
+  .then(function(data) {
+    if (data.success) {
+      const newsDatas = data.result;
+      const numberOfNews = newsDatas.length;
+
+      const heroNews = newsDatas[(0 % numberOfNews)];
+      const element = document.getElementById("hero");
+      const published = new Date(decodeURIComponent(heroNews.publishedAt));
+      const elapsedHour = howManyHoursAgo(published);
+      
+      element.innerHTML = '<a href="' + NEWS_BASE_URL + '?newsId=' + decodeURIComponent(heroNews.newsId) + '">' + 
+      '<img src="' + decodeURIComponent(heroNews.urlToImage) + '" alt="hero news image">' +
+      '<h2>' + decodeURIComponent(heroNews.title) + '</h2>' +
+      '<p>' + decodeURIComponent(heroNews.content).slice(0,199) + '...</p>' +
+      '<div class="meta">' + decodeURIComponent(heroNews.author) + '&nbsp;|&nbsp; ' + formatAgo(elapsedHour) + '</div>' +
+      '</a>';
+
+      const subHeroNews = [newsDatas[(1 % numberOfNews)], newsDatas[(2 % numberOfNews)], newsDatas[(3 % numberOfNews)]];
+      const subHeroElement = document.getElementById("sub-hero");
+      subHeroElement.innerHTML = subHeroNews.map(news => {
+        return '<a href="' + NEWS_BASE_URL + '?newsId=' + decodeURIComponent(news.newsId) + '">' +
+          '<img src="' + decodeURIComponent(news.urlToImage) + '" alt="sub hero news image">' +
+          '<h3>' + decodeURIComponent(news.title) + '</h3>' +
+          '<div class="meta">' + formatAgo(howManyHoursAgo(new Date(decodeURIComponent(news.publishedAt)))) + '</div>' + 
+          '</a>';
+      }).join("");
+
+      const rankingNews = [newsDatas[(4 % numberOfNews)], newsDatas[(5 % numberOfNews)], newsDatas[(6 % numberOfNews)], newsDatas[(7 % numberOfNews)], newsDatas[(8 % numberOfNews)]];
+      const rankingElement = document.getElementById("rank");
+      rankingElement.innerHTML = rankingNews.map(news => {
+        return '<li><a href="' + NEWS_BASE_URL + '?newsId=' + decodeURIComponent(news.newsId) + '">' +
+          '<span class="t">' + decodeURIComponent(news.title) + '</span></a></li>';
+      }).join("");
+
+      
+    }
+  });
+function howManyHoursAgo(date) {
+  if (!(date instanceof Date)) return;
+  const then = date.getTime();
+  const now = new Date().getTime();
+  const elapsedHour = Math.round((now - then) / 3600000);
+  return elapsedHour;
+}
+function formatAgo(h) {
+  if (h === undefined || isNaN(h)) return "";
+  if (h < 1) return "Just now";
+  if (h === 1) return "1 hour ago";
+  if (h < 48) return h + " hours ago";
+  return Math.round(h / 24) + " days ago";
+}
+  
+const now = new Date();
+document.getElementById("today").textContent = now.toLocaleDateString("en-US", { weekday: "long", year: "numeric", month: "long", day: "numeric" });
+document.getElementById("time").textContent = now.toTimeString().slice(0,5);
+</script>
+</body>
+</html>

@@ -143,7 +143,7 @@ footer p{margin:0}
 <script>
 
 const GAS_API_URL = (async () => {
-  const response = await fetch('/functions/api.js');
+  const response = await fetch('./functions/api.js');
   const data = await response.json();
   console.log('GAS_API_URL:', data.GAS_API_URL);
   return data.GAS_API_URL;

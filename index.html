@@ -157,10 +157,6 @@ async function fetchGAS_API_URL () {
   }
 }
 
-  if (GAS_API_URL === undefined) {
-    throw new Error("GAS_API_URL is not defined");
-  }
-
 async function initialize() {
   try {
     const data = await getDatas();

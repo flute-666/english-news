@@ -142,39 +142,38 @@ footer p{margin:0}
 
 <script>
 
-let GAS_API_URL = undefined;
-
-fetch('/api')
-  .then(response => {
-    if (!response.ok) {
-      throw new Error("Failed to fetch GAS API URL");
-    } else {
-      const data = response.json();
-      console.log('GAS_API_URL:', data.GAS_API_URL);
-      GAS_API_URL = data.GAS_API_URL;
-    }
-  });
-
-if (GAS_API_URL === undefined) {
-  console.error("GAS_API_URL is not defined. Please check the /api endpoint.");
-  GAS_API_URL = "https://script.google.com/macros/s/AKfycbzs5vo-eVynRnhZcid0vwdh-ed1UXA5HRCifz8VhSqFLlJJeP_EognKisBARo4cC6vEaw/exec"; // Fallback URL
-}
-
 const NEWS_BASE_URL = "./viewer.html";
 
-fetch(GAS_API_URL + "?func=get_readable_news")
-  .then(function(res) {return res.json(); })
-  .then(function(data) {
+initialize();
+
+async function fetchGAS_API_URL () {
+  const response = await fetch('/api')
+  if (!response.ok) {
+    throw new Error("Failed to fetch GAS API URL");
+  } else {
+    const data = await response.json();
+    console.log('GAS_API_URL:', data.GAS_API_URL);
+    return data.GAS_API_URL;
+  }
+}
+
+  if (GAS_API_URL === undefined) {
+    throw new Error("GAS_API_URL is not defined");
+  }
+
+async function initialize() {
+  try {
+    const data = await getDatas();
     if (data.success) {
       const newsDatas = data.result;
       const numberOfNews = newsDatas.length;
 
       const heroNews = newsDatas[(0 % numberOfNews)];
-      const element = document.getElementById("hero");
+      const heroElement = document.getElementById("hero");
       const published = new Date(decodeURIComponent(heroNews.publishedAt));
       const elapsedHour = howManyHoursAgo(published);
-      
-      element.innerHTML = '<a href="' + NEWS_BASE_URL + '?newsId=' + decodeURIComponent(heroNews.newsId) + '">' + 
+
+      heroElement.innerHTML = '<a href="' + NEWS_BASE_URL + '?newsId=' + decodeURIComponent(heroNews.newsId) + '">' + 
       '<img src="' + decodeURIComponent(heroNews.urlToImage) + '" alt="hero news image">' +
       '<h2>' + decodeURIComponent(heroNews.title) + '</h2>' +
       '<p>' + decodeURIComponent(heroNews.content).slice(0,199) + '...</p>' +
@@ -190,17 +189,33 @@ fetch(GAS_API_URL + "?func=get_readable_news")
           '<div class="meta">' + formatAgo(howManyHoursAgo(new Date(decodeURIComponent(news.publishedAt)))) + '</div>' + 
           '</a>';
       }).join("");
-
+     
       const rankingNews = [newsDatas[(4 % numberOfNews)], newsDatas[(5 % numberOfNews)], newsDatas[(6 % numberOfNews)], newsDatas[(7 % numberOfNews)], newsDatas[(8 % numberOfNews)]];
       const rankingElement = document.getElementById("rank");
       rankingElement.innerHTML = rankingNews.map(news => {
         return '<li><a href="' + NEWS_BASE_URL + '?newsId=' + decodeURIComponent(news.newsId) + '">' +
           '<span class="t">' + decodeURIComponent(news.title) + '</span></a></li>';
-      }).join("");
+      }).join("");      
+    } 
+  } catch (error) {
+    throw new Error("Failed to initialize: " + error.message);
+  }
+}
 
-      
+async function getDatas() {
+  try {
+    const GAS_API_URL = await fetchGAS_API_URL();
+    const response = await fetch(GAS_API_URL + "?func=get_readable_news");
+    if (!response.ok) {
+      throw new Error("Failed to fetch articles");
     }
-  });
+    const data = await response.json();
+    return data;
+  } catch (error) {
+    console.error(error);
+  }
+}
+
 function howManyHoursAgo(date) {
   if (!(date instanceof Date)) return;
   const then = date.getTime();
@@ -208,6 +223,7 @@ function howManyHoursAgo(date) {
   const elapsedHour = Math.round((now - then) / 3600000);
   return elapsedHour;
 }
+
 function formatAgo(h) {
   if (h === undefined || isNaN(h)) return "";
   if (h < 1) return "Just now";

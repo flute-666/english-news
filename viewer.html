@@ -166,7 +166,7 @@ async function initialize() {
         '<p class="meta">By ' + author + '&nbsp;|&nbsp; Published ' + publishedString + '</p>' +
         '<img src="' + imageUrl + '" alt="">' +
         paragrafHTML;
-      
+      paperElement.className = 'paper';
       if (window.markerAttach) window.markerAttach();
     }
   } catch (error) {

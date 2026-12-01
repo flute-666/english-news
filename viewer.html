@@ -179,9 +179,6 @@ async function initialize() {
       
       if (window.markerAttach) window.markerAttach();
     }
-    if (!GAS_API_URL) {
-      throw new Error("GAS_API_URL is not defined");
-    }
   } catch (error) {
     console.error('Error during initialization:', error);
     var el = document.getElementById('paper');

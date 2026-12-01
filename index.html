@@ -157,6 +157,7 @@ fetch('/api')
 
 if (GAS_API_URL === undefined) {
   console.error("GAS_API_URL is not defined. Please check the /api endpoint.");
+  GAS_API_URL = "https://script.google.com/macros/s/AKfycbzs5vo-eVynRnhZcid0vwdh-ed1UXA5HRCifz8VhSqFLlJJeP_EognKisBARo4cC6vEaw/exec"; // Fallback URL
 }
 
 const NEWS_BASE_URL = "./viewer.html";

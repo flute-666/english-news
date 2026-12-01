@@ -142,18 +142,22 @@ footer p{margin:0}
 
 <script>
 
-const GAS_API_URL = (() => {
-  return fetch('/api')
-    .then(response => {
-      if (!response.ok) {
-        throw new Error("Failed to fetch GAS API URL");
-      } else {
-        const data = response.json();
-        console.log('GAS_API_URL:', data.GAS_API_URL);
-        return data.GAS_API_URL;
-      }
-    })
-})();
+let GAS_API_URL = undefined;
+
+fetch('/api')
+  .then(response => {
+    if (!response.ok) {
+      throw new Error("Failed to fetch GAS API URL");
+    } else {
+      const data = response.json();
+      console.log('GAS_API_URL:', data.GAS_API_URL);
+      GAS_API_URL = data.GAS_API_URL;
+    }
+  });
+
+if (GAS_API_URL === undefined) {
+  console.error("GAS_API_URL is not defined. Please check the /api endpoint.");
+}
 
 const NEWS_BASE_URL = "./viewer.html";
 

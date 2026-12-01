@@ -9,8 +9,8 @@
 export async function onRequest(context) {
     return Response.json({
         test: "FUNCTION_EXECUTED",
-        hasEnv: context.env,
-        hasKey: !!context.env.GAS_API_KEY,
+        hasEnv: !!context.env,
+        hasKey: !!context.env.GAS_API_URL,
         path: new URL(context.request.url).pathname
     });
 }

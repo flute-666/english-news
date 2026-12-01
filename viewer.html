@@ -120,52 +120,74 @@ body.draw .paper{user-select:none;-webkit-user-select:none;-webkit-touch-callout
 
 <script>
 
-var GAS_API_URL = "https://script.google.com/macros/s/AKfycbzs5vo-eVynRnhZcid0vwdh-ed1UXA5HRCifz8VhSqFLlJJeP_EognKisBARo4cC6vEaw/exec";
-
 var params = new URLSearchParams(window.location.search);
 var newsId = params.get('newsId') || "";
 
-fetch(GAS_API_URL + "?func=get_article_text&newsId=" + newsId)
-  .then(function(res) { return res.json(); })
-  .then(function(data) {
-    if (data.success) {
-      const element = document.getElementById("paper")
+await initialize();
+async function fetchGAS_API_URL () {
+  const response = await fetch('/api')
+  if (!response.ok) {
+    throw new Error("Failed to fetch GAS API URL");
+  } else {
+    const data = await response.json();
+    return data.GAS_API_URL;
+  }
+}
+
+async function getDatas() {
+  try {
+    const GAS_API_URL = await fetchGAS_API_URL();
+    const data = await fetch(GAS_API_URL + "?func=get_article_text&newsId=" + newsId);
+    return data.json();
+  } catch (error) {
+    console.error('Error fetching GAS API URL:', error);
+    throw error;
+  }
+}
+
+async function initialize() {
+  try {
+    const data = await getDatas();
+    if (!data.success) {
+      throw new Error(data.message);
+    } else {
+      const paperElement = document.getElementById('paper');
+
+      const retult = data.result;
+
+      const title = decodeURIComponent(retult.title);
+      const titleHTML = '<h1>' + title + '</h1>';
+
+      const author = decodeURIComponent(retult.author);
       
-      const resultTitle = decodeURIComponent(data.result.title);
-      const resultNewsId = decodeURIComponent(data.result.newsId);
-      const resultPublishedAt = decodeURIComponent(data.result.publishedAt);
-      const resultAuthor = decodeURIComponent(data.result.author);
-      const resultUrl = decodeURIComponent(data.result.url);
-      const resultUrlToImage = decodeURIComponent(data.result.urlToImage);
-      const resultContent = decodeURIComponent(data.result.content);
+      const publishedAt = new Date(decodeURIComponent(retult.publishedAt));
+      const publishedString = publishedAt.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
 
-      const titleHTML = '<h1>' + resultTitle + '</h1>';
-      const imageUrl = resultUrlToImage;
-      const articleBody = resultContent;
+      const imageUrl = decodeURIComponent(retult.urlToImage);
+
+      const articleBody = decodeURIComponent(retult.content);
       const paragrafs = articleBody.split('\n\n');
-      const publishedAt = new Date(resultPublishedAt);
-
       const paragrafHTML = paragrafs.map(graf => {
         return '<p>' + graf.replace(/[A-Za-z]+(?:['’-][A-Za-z]+)*/g, function(word){ return '<span class="dict-word">' + word + '</span>'; }) + '</p>';
       }).join("");
 
-      const publishedString = publishedAt.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })
-      element.className = 'paper';
-      element.innerHTML =
+      paperElement.innerHTML =
         titleHTML +
-        '<p class="meta">By ' + resultAuthor + '&nbsp;|&nbsp; Published ' + publishedString + '</p>' +
+        '<p class="meta">By ' + author + '&nbsp;|&nbsp; Published ' + publishedString + '</p>' +
         '<img src="' + imageUrl + '" alt="">' +
         paragrafHTML;
+      
       if (window.markerAttach) window.markerAttach();
-    } else {
-      throw new Error(data.message);
     }
-  })
-  .catch(function(error) {
-    console.error('Error fetching article:', error);
+    if (!GAS_API_URL) {
+      throw new Error("GAS_API_URL is not defined");
+    }
+  } catch (error) {
+    console.error('Error during initialization:', error);
     var el = document.getElementById('paper');
     if (el) el.textContent = 'I could not load the article.';
-  });
+  }
+}
   
 (function(){
   var pop=document.getElementById('dictPop'), head=document.getElementById('dictHead'), body=document.getElementById('dictBody');

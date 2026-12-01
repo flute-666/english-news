@@ -144,7 +144,10 @@ footer p{margin:0}
 
 const NEWS_BASE_URL = "./viewer.html";
 
-initialize();
+await initialize();
+const now = new Date();
+document.getElementById("today").textContent = now.toLocaleDateString("en-US", { weekday: "long", year: "numeric", month: "long", day: "numeric" });
+document.getElementById("time").textContent = now.toTimeString().slice(0,5);
 
 async function fetchGAS_API_URL () {
   const response = await fetch('/api')
@@ -228,9 +231,7 @@ function formatAgo(h) {
   return Math.round(h / 24) + " days ago";
 }
   
-const now = new Date();
-document.getElementById("today").textContent = now.toLocaleDateString("en-US", { weekday: "long", year: "numeric", month: "long", day: "numeric" });
-document.getElementById("time").textContent = now.toTimeString().slice(0,5);
+
 </script>
 </body>
 </html>

@@ -142,11 +142,17 @@ footer p{margin:0}
 
 <script>
 
-const GAS_API_URL = await (async() => {
-  const response = await fetch('/api');
-  const data = await response.json();
-  console.log('GAS_API_URL:', data.GAS_API_URL);
-  return data.GAS_API_URL;
+const GAS_API_URL = (() => {
+  return fetch('/api')
+    .then(response => {
+      if (!response.ok) {
+        throw new Error("Failed to fetch GAS API URL");
+      } else {
+        const data = response.json();
+        console.log('GAS_API_URL:', data.GAS_API_URL);
+        return data.GAS_API_URL;
+      }
+    })
 })();
 
 const NEWS_BASE_URL = "./viewer.html";

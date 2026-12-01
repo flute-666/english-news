@@ -144,7 +144,7 @@ footer p{margin:0}
 
 const NEWS_BASE_URL = "./viewer.html";
 
-await initialize();
+initialize();
 const now = new Date();
 document.getElementById("today").textContent = now.toLocaleDateString("en-US", { weekday: "long", year: "numeric", month: "long", day: "numeric" });
 document.getElementById("time").textContent = now.toTimeString().slice(0,5);

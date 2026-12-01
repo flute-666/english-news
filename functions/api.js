@@ -1,7 +1,16 @@
-export async function onRequest(context) {
+// export async function onRequest(context) {
 
-    const key = context.env.GAS_API_KEY;
+//    const key = context.env.GAS_API_KEY;
+//    return Response.json({
+//        GAS_API_KEY: key
+//    });
+// }
+
+export async function onRequest(context) {
     return Response.json({
-        GAS_API_KEY: key
+        test: "FUNCTION_EXECUTED",
+        hasEnv: !!context.env,
+        hasKey: !!context.env.GAS_API_KEY,
+        path: new URL(context.request.url).pathname
     });
 }

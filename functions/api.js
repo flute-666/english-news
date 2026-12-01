@@ -11,6 +11,7 @@ export async function onRequest(context) {
         test: "FUNCTION_EXECUTED",
         hasEnv: !!context.env,
         hasKey: !!context.env.GAS_API_URL,
+        GAS_API_URL: context.env.GAS_API_URL,
         path: new URL(context.request.url).pathname
     });
 }

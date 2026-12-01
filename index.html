@@ -149,17 +149,6 @@ const now = new Date();
 document.getElementById("today").textContent = now.toLocaleDateString("en-US", { weekday: "long", year: "numeric", month: "long", day: "numeric" });
 document.getElementById("time").textContent = now.toTimeString().slice(0,5);
 
-async function fetchGAS_API_URL () {
-  const response = await fetch('/api')
-  if (!response.ok) {
-    throw new Error("Failed to fetch GAS API URL");
-  } else {
-    const data = await response.json();
-    console.log('GAS_API_URL:', data.GAS_API_URL);
-    return data.GAS_API_URL;
-  }
-}
-
 async function initialize() {
   try {
     const data = await getDatas();
@@ -203,8 +192,7 @@ async function initialize() {
 
 async function getDatas() {
   try {
-    const GAS_API_URL = await fetchGAS_API_URL();
-    const response = await fetch(GAS_API_URL + "?func=get_readable_news");
+    const response = await fetch("/api" + "?func=get_readable_news");
     if (!response.ok) {
       throw new Error("Failed to fetch articles");
     }

@@ -124,23 +124,13 @@ var params = new URLSearchParams(window.location.search);
 var newsId = params.get('newsId') || "";
 
 initialize();
-async function fetchGAS_API_URL () {
-  const response = await fetch('/api')
-  if (!response.ok) {
-    throw new Error("Failed to fetch GAS API URL");
-  } else {
-    const data = await response.json();
-    return data.GAS_API_URL;
-  }
-}
 
 async function getDatas() {
   try {
-    const GAS_API_URL = await fetchGAS_API_URL();
-    const data = await fetch(GAS_API_URL + "?func=get_article_text&newsId=" + newsId);
+    const data = await fetch("/api" + "?func=get_article_text&newsId=" + newsId);
     return data.json();
   } catch (error) {
-    console.error('Error fetching GAS API URL:', error);
+    console.error('Error fetching article:', error);
     throw error;
   }
 }
@@ -194,7 +184,7 @@ async function initialize() {
   }
   
   function lookup(key){
-    return fetch(GAS_API_URL + "?func=get_meaning&word=" + encodeURIComponent(key))
+    return fetch("/api" + "?func=get_meaning&word=" + encodeURIComponent(key))
       .then(res => res.json())
       .then(data => {
         if (data.success) {

@@ -206,7 +206,7 @@
 
     body.draw canvas {
       pointer-events: auto;
-      touch-action: none
+      touch-action: pinch-zoom
     }
 
     body.draw .paper {
@@ -661,6 +661,9 @@
       var ICON = { pen: '🖊️', hl: '🖍️', px: '🧽'};
       var ind = document.getElementById('ind');
       var beforeWritingTool = null;
+      var activePointers = new Set();
+      var drawPointerId = null;
+      var pointerPositions = new Map();
 
       try {
         var s = localStorage.getItem(KEY);
@@ -711,8 +714,16 @@
 
       cv.addEventListener('pointerdown', function (e) {
         if (!drawMode) return;
-        e.preventDefault();
+        activePointers.add(e.pointerId);
+        pointerPositions.set(e.pointerId, { x: e.clientX, y: e.clientY });
         cv.setPointerCapture(e.pointerId);
+        if (activePointers.size > 1) {
+          endStroke();
+          drawPointerId = null;
+          return;
+        }
+        e.preventDefault();
+        drawPointerId = e.pointerId;
         var q = pos(e);
         if (tool === 'px') {
           cur = { t: 'px', w: esize, p: [[q[0], q[1]]] };
@@ -725,22 +736,35 @@
       });
 
       cv.addEventListener('pointermove', function (e) {
-        if (!cur) return;
+        if (activePointers.size > 1 && pointerPositions.has(e.pointerId)) {
+          var previous = pointerPositions.get(e.pointerId);
+          pointerPositions.set(e.pointerId, { x: e.clientX, y: e.clientY });
+          window.scrollBy(previous.x - e.clientX, previous.y - e.clientY);
+          return;
+        }
+        if (!cur || e.pointerId !== drawPointerId) return;
         var q = pos(e);
+        pointerPositions.set(e.pointerId, { x: e.clientX, y: e.clientY });
         cur.p.push([q[0], q[1]]);
         showInd(e);
         redraw();
       });
       
-      function end() {
+      function endStroke() {
         if (!cur) return;
         cur = null;
         ind.style.display = 'none';
         redraw();
         save();
       }
-      cv.addEventListener('pointerup', end);
-      cv.addEventListener('pointercancel', end);
+      function endPointer(e) {
+        activePointers.delete(e.pointerId);
+        pointerPositions.delete(e.pointerId);
+        if (e.pointerId === drawPointerId || activePointers.size > 0) endStroke();
+        if (e.pointerId === drawPointerId) drawPointerId = null;
+      }
+      cv.addEventListener('pointerup', endPointer);
+      cv.addEventListener('pointercancel', endPointer);
 
       var modeBtn = document.getElementById('mode'),
           menuBtn = document.getElementById('menu'),

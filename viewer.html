@@ -1,439 +1,809 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>News Viewer</title>
-<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,700;1,6..72,400&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
-<style>
-:root{
-  --bg:#f3f5f8; --surface:#ffffff; --ink:#141b26; --sub:#5a6676; --line:#dfe3ea; --rule:#141b26;
-  --panel:#ffffff; --accent:#0b3b8c; --on-accent:#ffffff; --gut:20px;
-  --sans:"Noto Sans JP","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,system-ui,sans-serif;
-  --serif:"Newsreader",Georgia,"Times New Roman","Noto Sans JP",serif;
-  color-scheme:light;
-  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
-}
-@media (min-width:760px){:root{--gut:44px}}
-@media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){--bg:#0b0f15;--surface:#11161e;--ink:#e8edf4;--sub:#93a1b5;--line:#263040;--rule:#e8edf4;--panel:#1b2330;--accent:#7aa7ff;--on-accent:#0b0f15;color-scheme:dark}
-}
-:root[data-theme="dark"]{--bg:#0b0f15;--surface:#11161e;--ink:#e8edf4;--sub:#93a1b5;--line:#263040;--rule:#e8edf4;--panel:#1b2330;--accent:#7aa7ff;--on-accent:#0b0f15;color-scheme:dark}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--surface);color:var(--ink);font-family:var(--sans);line-height:1.65}
-button{
-  display:flex;
-  text-align:center;
-  align-items:center;
-  justify-content:center;
-}
-a{color:inherit;text-decoration:none}
-a:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:2px}
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>News Viewer</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,700;1,6..72,400&family=Noto+Sans+JP:wght@400;500;700&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f3f5f8;
+      --surface: #ffffff;
+      --ink: #141b26;
+      --sub: #5a6676;
+      --line: #dfe3ea;
+      --rule: #141b26;
+      --panel: #ffffff;
+      --accent: #0b3b8c;
+      --on-accent: #ffffff;
+      --gut: 20px;
+      --sans: "Noto Sans JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, system-ui, sans-serif;
+      --serif: "Newsreader", Georgia, "Times New Roman", "Noto Sans JP", serif;
+      color-scheme: light;
+      box-sizing: border-box;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
 
-/* masthead */
-.mast{width:calc(100% - 2 * var(--gut));max-width:calc(720px - 2 * var(--gut));margin:0 auto;padding:18px 0 14px;border-bottom:4px double var(--rule);text-align:center}
-.mast a{font-family:var(--serif);font-weight:700;font-size:1.3rem;letter-spacing:-.005em}
-.mast a span{color:var(--sub);font-weight:400;margin-right:.4em}
-.mast a:hover b{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+    @media (min-width:760px) {
+      :root {
+        --gut: 44px
+      }
+    }
 
-/* article */
-.loading-paper{position:relative;width:100%;max-width:720px;min-height:60vh;margin:0 auto;display:grid;place-items:center;
-  font-family:var(--serif);font-style:italic;font-size:1.6rem;color:var(--sub)}
-.paper{position:relative;max-width:720px;margin:0 auto 140px;padding:36px var(--gut) 44px;font-family:var(--serif)}
-.paper h1{font-size:clamp(2rem,6vw,3rem);line-height:1.12;letter-spacing:-.012em;margin:0 0 18px;font-weight:700;text-wrap:balance}
-.paper .meta{font-family:var(--sans);font-size:13px;line-height:1.5;letter-spacing:.02em;color:var(--sub);margin:0 0 24px;padding:10px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.paper img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:3px;background:var(--line);margin:0 0 30px}
-.paper p{font-size:20px;line-height:1.8;margin:0 0 1.15em;text-wrap:pretty}
-@media (max-width:600px){.paper p{font-size:19px}}
-canvas{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;touch-action:auto}
-body.draw canvas{pointer-events:auto;touch-action:none}
-body.draw .paper{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0b0f15;
+        --surface: #11161e;
+        --ink: #e8edf4;
+        --sub: #93a1b5;
+        --line: #263040;
+        --rule: #e8edf4;
+        --panel: #1b2330;
+        --accent: #7aa7ff;
+        --on-accent: #0b0f15;
+        color-scheme: dark
+      }
+    }
 
-/* floating controls, bottom-left */
-.dock{
-  position:fixed; 
-  z-index:30;
-  left:calc(12px + env(safe-area-inset-left,0px));
-  bottom:calc(12px + env(safe-area-inset-bottom,0px));
-  display:flex;
-  flex-direction:row;
-  align-items:flex-start;
-  gap:8px
-}
-.row{
-  display:flex;
-  gap:10px;
-  align-items:center
-}
-.column{
-  display:flex;
-  flex-direction:column;
-  align-items:flex-start;
-  gap:10px;
-}
-.dock button{font:inherit;font-size:14px;font-weight:500;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:12px;
-  min-height:46px;padding:0 14px;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.16)}
-.dock button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.dock button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
-#menu{
-  width:52px;
-  height:52px;
-  padding:0;
-  border-radius:50%;
-  font-size:22px;
-}
-#pe_switch{
-  width: 52px;
-  height: 52px;
-  padding: 0;
-  border-radius: 50%;
-  font-size: 22px;
-}
-#mode{
-  width:52px;
-  height:52px;
-  border-radius:26px;
-  padding:0 20px;
-  font-weight:700;
-}
-.panel{
-  background:var(--panel);
-  border:1px solid var(--line);
-  border-radius:14px;
-  height: 176px;
-  padding:4px 10px 2px;
-  box-shadow:0 6px 24px rgba(0,0,0,.24);
-  display:flex;
-  flex-direction:column;
-  gap:2px;
-  width:230;
-}
-.panel[hidden]{display:none}
-.panel .tabs{display:flex;flex-wrap:wrap;border-bottom:1px solid var(--line)}
-.panel .tool,.panel .size{background:none;border:0;border-bottom:2px solid transparent;border-radius:0;box-shadow:none;
-  min-height:40px;min-width:0;padding:0 8px;margin-bottom:-1px;font-size:13px;font-weight:500;color:var(--sub);white-space:nowrap}
-.panel .tool[aria-pressed="true"],.panel .size[aria-pressed="true"]{background:none;color:var(--accent);border-bottom-color:var(--accent);font-weight:700}
-.panel .grp{
-  display:flex;
-  gap:6px;
-  align-items:center;
-  padding:6px 0;
-  width:210px;
-  justify-content:center;
-  margin-top: auto;
-  margin-bottom: auto;
-}
-.panel .grp[hidden]{display:none}
-.panel .size{margin:0;border-bottom:0;min-height:34px;padding:0 10px}
-.panel .size[aria-pressed="true"]{border-bottom:0;background:none}
-.panel .sw{width:34px;height:34px;min-height:34px;min-width:34px;padding:0;margin:0 3px 0 0;border-radius:50%;border:2px solid transparent;box-shadow:none}
-.panel .sw[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--panel)}
-.panel .acts{
-  display:flex;
-  justify-content:space-between;
-  border-top:1px solid var(--line);
-}
-.panel .act{background:none;border:0;border-radius:0;box-shadow:none;min-height:38px;min-width:0;padding:0 6px;font-size:13px;color:var(--sub)}
-.panel .act:hover{color:var(--ink)}
-.lbl{font-size:11px;font-weight:700;letter-spacing:.12em;color:var(--sub);margin-right:4px}
-.dot{display:inline-block;border-radius:50%;background:currentColor;vertical-align:middle}
-#ind{position:fixed;z-index:25;pointer-events:none;border:2px solid var(--ink);border-radius:50%;background:#ffffff55;transform:translate(-50%,-50%);display:none}
-.dict-pop{position:fixed;z-index:50;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));max-height:min(42vh,360px);overflow:auto;padding:18px 48px 18px 18px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 32px rgba(0,0,0,.28);font:15px/1.65 var(--sans)}
-.dict-pop[hidden]{display:none}.dict-pop h2{font:700 21px/1.3 var(--serif);margin:0 0 8px;color:var(--accent)}.dict-pop .dict-close{position:absolute;right:10px;top:8px;border:0;background:none;color:var(--sub);font-size:24px;padding:4px 10px;cursor:pointer}.dict-word{cursor:pointer;text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:1px;text-underline-offset:3px}
-</style>
+    :root[data-theme="dark"] {
+      --bg: #0b0f15;
+      --surface: #11161e;
+      --ink: #e8edf4;
+      --sub: #93a1b5;
+      --line: #263040;
+      --rule: #e8edf4;
+      --panel: #1b2330;
+      --accent: #7aa7ff;
+      --on-accent: #0b0f15;
+      color-scheme: dark
+    }
+
+    html {
+      scroll-padding-top: env(safe-area-inset-top, 0px)
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent
+    }
+
+    body {
+      margin: 0;
+      background: var(--surface);
+      color: var(--ink);
+      font-family: var(--sans);
+      line-height: 1.65
+    }
+
+    button {
+      display: flex;
+      text-align: center;
+      align-items: center;
+      justify-content: center;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none
+    }
+
+    a:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 3px;
+      border-radius: 2px
+    }
+
+    /* masthead */
+    .mast {
+      width: calc(100% - 2 * var(--gut));
+      max-width: calc(720px - 2 * var(--gut));
+      margin: 0 auto;
+      padding: 18px 0 14px;
+      border-bottom: 4px double var(--rule);
+      text-align: center
+    }
+
+    .mast a {
+      font-family: var(--serif);
+      font-weight: 700;
+      font-size: 1.3rem;
+      letter-spacing: -.005em
+    }
+
+    .mast a span {
+      color: var(--sub);
+      font-weight: 400;
+      margin-right: .4em
+    }
+
+    .mast a:hover b {
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      text-decoration-thickness: 1px
+    }
+
+    /* article */
+    .loading-paper {
+      position: relative;
+      width: 100%;
+      max-width: 720px;
+      min-height: 60vh;
+      margin: 0 auto;
+      display: grid;
+      place-items: center;
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 1.6rem;
+      color: var(--sub)
+    }
+
+    .paper {
+      position: relative;
+      max-width: 720px;
+      margin: 0 auto 140px;
+      padding: 36px var(--gut) 44px;
+      font-family: var(--serif)
+    }
+
+    .paper h1 {
+      font-size: clamp(2rem, 6vw, 3rem);
+      line-height: 1.12;
+      letter-spacing: -.012em;
+      margin: 0 0 18px;
+      font-weight: 700;
+      text-wrap: balance
+    }
+
+    .paper .meta {
+      font-family: var(--sans);
+      font-size: 13px;
+      line-height: 1.5;
+      letter-spacing: .02em;
+      color: var(--sub);
+      margin: 0 0 24px;
+      padding: 10px 0;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line)
+    }
+
+    .paper img {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 16/9;
+      object-fit: cover;
+      border-radius: 3px;
+      background: var(--line);
+      margin: 0 0 30px
+    }
+
+    .paper p {
+      font-size: 20px;
+      line-height: 1.8;
+      margin: 0 0 1.15em;
+      text-wrap: pretty
+    }
+
+    @media (max-width:600px) {
+      .paper p {
+        font-size: 19px
+      }
+    }
+
+    canvas {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      touch-action: auto
+    }
+
+    body.draw canvas {
+      pointer-events: auto;
+      touch-action: none
+    }
+
+    body.draw .paper {
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none
+    }
+
+    /* floating controls, bottom-left */
+    .dock {
+      position: fixed;
+      z-index: 30;
+      left: calc(12px + env(safe-area-inset-left, 0px));
+      bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+      display: flex;
+      flex-direction: row;
+      align-items: flex-start;
+      gap: 8px
+    }
+
+    .row {
+      display: flex;
+      gap: 10px;
+      align-items: center
+    }
+
+    .column {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .dock button {
+      font: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink);
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      min-height: 46px;
+      padding: 0 14px;
+      cursor: pointer;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, .16)
+    }
+
+    .dock button:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px
+    }
+
+    .dock button[aria-pressed="true"] {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--on-accent)
+    }
+
+    #menu {
+      width: 52px;
+      height: 52px;
+      padding: 0;
+      border-radius: 50%;
+      font-size: 22px;
+    }
+
+    #pe_switch {
+      width: 52px;
+      height: 52px;
+      padding: 0;
+      border-radius: 50%;
+      font-size: 22px;
+    }
+
+    #mode {
+      width: 52px;
+      height: 52px;
+      border-radius: 26px;
+      padding: 0 20px;
+      font-weight: 700;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      height: 176px;
+      padding: 4px 10px 2px;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, .24);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      width: 230;
+    }
+
+    .panel[hidden] {
+      display: none
+    }
+
+    .panel .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--line)
+    }
+
+    .panel .tool,
+    .panel .size {
+      background: none;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      border-radius: 0;
+      box-shadow: none;
+      min-height: 40px;
+      min-width: 0;
+      padding: 0 8px;
+      margin-bottom: -1px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--sub);
+      white-space: nowrap
+    }
+
+    .panel .tool[aria-pressed="true"],
+    .panel .size[aria-pressed="true"] {
+      background: none;
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+      font-weight: 700
+    }
+
+    .panel .grp {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      padding: 6px 0;
+      width: 210px;
+      justify-content: center;
+      margin-top: auto;
+      margin-bottom: auto;
+    }
+
+    .panel .grp[hidden] {
+      display: none
+    }
+
+    .panel .size {
+      margin: 0;
+      border-bottom: 0;
+      min-height: 34px;
+      padding: 0 10px
+    }
+
+    .panel .size[aria-pressed="true"] {
+      border-bottom: 0;
+      background: none
+    }
+
+    .panel .sw {
+      width: 34px;
+      height: 34px;
+      min-height: 34px;
+      min-width: 34px;
+      padding: 0;
+      margin: 0 3px 0 0;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      box-shadow: none
+    }
+
+    .panel .sw[aria-pressed="true"] {
+      border-color: var(--ink);
+      box-shadow: inset 0 0 0 2px var(--panel)
+    }
+
+    .panel .acts {
+      display: flex;
+      justify-content: space-between;
+      border-top: 1px solid var(--line);
+    }
+
+    .panel .act {
+      background: none;
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+      min-height: 38px;
+      min-width: 0;
+      padding: 0 6px;
+      font-size: 13px;
+      color: var(--sub)
+    }
+
+    .panel .act:hover {
+      color: var(--ink)
+    }
+
+    .lbl {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .12em;
+      color: var(--sub);
+      margin-right: 4px
+    }
+
+    .dot {
+      display: inline-block;
+      border-radius: 50%;
+      background: currentColor;
+      vertical-align: middle
+    }
+
+    #ind {
+      position: fixed;
+      z-index: 25;
+      pointer-events: none;
+      border: 2px solid var(--ink);
+      border-radius: 50%;
+      background: #ffffff55;
+      transform: translate(-50%, -50%);
+      display: none
+    }
+
+    .dict-pop {
+      position: fixed;
+      z-index: 50;
+      left: 12px;
+      right: 12px;
+      bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+      max-height: min(42vh, 360px);
+      overflow: auto;
+      padding: 18px 48px 18px 18px;
+      background: var(--panel);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, .28);
+      font: 15px/1.65 var(--sans)
+    }
+
+    .dict-pop[hidden] {
+      display: none
+    }
+
+    .dict-pop h2 {
+      font: 700 21px/1.3 var(--serif);
+      margin: 0 0 8px;
+      color: var(--accent)
+    }
+
+    .dict-pop .dict-close {
+      position: absolute;
+      right: 10px;
+      top: 8px;
+      border: 0;
+      background: none;
+      color: var(--sub);
+      font-size: 24px;
+      padding: 4px 10px;
+      cursor: pointer
+    }
+
+    .dict-word {
+      cursor: pointer;
+      text-decoration: underline;
+      text-decoration-color: var(--accent);
+      text-decoration-thickness: 1px;
+      text-underline-offset: 3px
+    }
+  </style>
 </head>
+
 <body>
 
-<header class="mast"><a href="./"><span>&lsaquo;</span><b>News for English Learners</b></a></header>
+  <header class="mast"><a href="./"><span>&lsaquo;</span><b>News for English Learners</b></a></header>
 
-<article class="loading-paper" id="paper">
-  Loading&hellip;
-</article>
+  <article class="loading-paper" id="paper">
+    Loading&hellip;
+  </article>
 
-<div id="ind"></div>
+  <div id="ind"></div>
 
-<section class="dict-pop" id="dictPop" role="status" aria-live="polite" hidden>
-  <button class="dict-close" id="dictClose" aria-label="閉じる">×</button>
-  <h2 id="dictHead"></h2>
-  <div id="dictBody"></div>
-</section>
+  <section class="dict-pop" id="dictPop" role="status" aria-live="polite" hidden>
+    <button class="dict-close" id="dictClose" aria-label="閉じる">×</button>
+    <h2 id="dictHead"></h2>
+    <div id="dictBody"></div>
+  </section>
 
-<div class="dock">
-  <div class="column">
-    <button id="menu" aria-label="Menu" aria-expanded="false">︙</button>
-    <button id="pe_switch" aria-Label="Pen_Eraser" aria-pressed="false">✏️</button>
-    <button id="mode" aria-pressed="false">✋</button>
+  <div class="dock">
+    <div class="column">
+      <button id="menu" aria-label="Menu" aria-expanded="false">︙</button>
+      <button id="pe_switch" aria-Label="Pen_Eraser" aria-pressed="false">🖊️</button>
+      <button id="mode" aria-pressed="false">✋</button>
+    </div>
+    <div class="panel" id="panel" hidden>
+      <div class="tabs">
+        <button class="tool" data-tool="pen" aria-pressed="true">🖊️ Pen</button>
+        <button class="tool" data-tool="hl" aria-pressed="false">🖍️ Marker</button>
+        <button class="tool" data-tool="px" aria-pressed="false">🧽 Pixel</button>
+      </div>
+      <div class="grp" id="colors">
+        <button class="sw" data-c="#e03131" style="background:#e03131" aria-label="red" aria-pressed="true"></button>
+        <button class="sw" data-c="#1971c2" style="background:#1971c2" aria-label="blue" aria-pressed="false"></button>
+        <button class="sw" data-c="#2f9e44" style="background:#2f9e44" aria-label="green" aria-pressed="false"></button>
+        <button class="sw" data-c="#f2c200" style="background:#f2c200" aria-label="yellow"
+          aria-pressed="false"></button>
+      </div>
+      <div class="grp" id="sizes" hidden>
+        <button class="size" data-s="10" aria-pressed="false"><span class="dot"
+            style="width:8px;height:8px"></span></button>
+        <button class="size" data-s="24" aria-pressed="true"><span class="dot"
+            style="width:14px;height:14px"></span></button>
+        <button class="size" data-s="48" aria-pressed="false"><span class="dot"
+            style="width:22px;height:22px"></span></button>
+      </div>
+      <div class="acts">
+        <button class="act" id="undo">↩ Undo</button>
+        <button class="act" id="clear">All Clear</button>
+      </div>
+    </div>
   </div>
-  <div class="panel" id="panel" hidden>
-    <div class="tabs">
-      <button class="tool" data-tool="pen" aria-pressed="true">🖊️ Pen</button>
-      <button class="tool" data-tool="hl" aria-pressed="false">🖍️ Marker</button>
-      <button class="tool" data-tool="px" aria-pressed="false">🧽 Pixel</button>
-    </div>
-    <div class="grp" id="colors">
-      <button class="sw" data-c="#e03131" style="background:#e03131" aria-label="red" aria-pressed="true"></button>
-      <button class="sw" data-c="#1971c2" style="background:#1971c2" aria-label="blue" aria-pressed="false"></button>
-      <button class="sw" data-c="#2f9e44" style="background:#2f9e44" aria-label="green" aria-pressed="false"></button>
-      <button class="sw" data-c="#f2c200" style="background:#f2c200" aria-label="yellow" aria-pressed="false"></button>
-    </div>
-    <div class="grp" id="sizes" hidden>
-      <button class="size" data-s="10" aria-pressed="false"><span class="dot" style="width:8px;height:8px"></span></button>
-      <button class="size" data-s="24" aria-pressed="true"><span class="dot" style="width:14px;height:14px"></span></button>
-      <button class="size" data-s="48" aria-pressed="false"><span class="dot" style="width:22px;height:22px"></span></button>
-    </div>
-    <div class="acts">
-      <button class="act" id="undo">↩ Undo</button>
-      <button class="act" id="clear">All Clear</button>
-    </div>
-  </div>
-</div>
 
-<script>
+  <script>
 
-var params = new URLSearchParams(window.location.search);
-var newsId = params.get('newsId') || "";
+    var params = new URLSearchParams(window.location.search);
+    var newsId = params.get('newsId') || "";
 
-initialize();
+    initialize();
 
-async function getDatas() {
-  try {
-    const data = await fetch("/api" + "?func=get_article_text&newsId=" + newsId);
-    return data.json();
-  } catch (error) {
-    console.error('Error fetching article:', error);
-    throw error;
-  }
-}
-
-async function initialize() {
-  try {
-    const data = await getDatas();
-    if (!data.success) {
-      throw new Error(data.message);
-    } else {
-      const paperElement = document.getElementById('paper');
-
-      const retult = data.result;
-
-      const title = decodeURIComponent(retult.title);
-      const titleHTML = '<h1>' + title + '</h1>';
-
-      const author = decodeURIComponent(retult.author);
-      
-      const publishedAt = new Date(decodeURIComponent(retult.publishedAt));
-      const publishedString = publishedAt.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
-
-      const imageUrl = decodeURIComponent(retult.urlToImage);
-
-      const articleBody = decodeURIComponent(retult.content);
-      const paragrafs = articleBody.split('\n\n');
-      const paragrafHTML = paragrafs.map(graf => {
-        return '<p>' + graf.replace(/[A-Za-z]+(?:['’-][A-Za-z]+)*/g, function(word){ return '<span class="dict-word">' + word + '</span>'; }) + '</p>';
-      }).join("");
-
-      paperElement.innerHTML =
-        titleHTML +
-        '<p class="meta">By ' + author + '&nbsp;|&nbsp; Published ' + publishedString + '</p>' +
-        '<img src="' + imageUrl + '" alt="">' +
-        paragrafHTML;
-      paperElement.className = 'paper';
-      if (window.markerAttach) window.markerAttach();
+    async function getDatas() {
+      try {
+        const data = await fetch("/api" + "?func=get_article_text&newsId=" + newsId);
+        return data.json();
+      } catch (error) {
+        console.error('Error fetching article:', error);
+        throw error;
+      }
     }
-  } catch (error) {
-    console.error('Error during initialization:', error);
-    var el = document.getElementById('paper');
-    if (el) el.textContent = 'I could not load the article.';
-  }
-}
-  
-(function(){
-  var pop=document.getElementById('dictPop'), head=document.getElementById('dictHead'), body=document.getElementById('dictBody');
-  
-  function norm(v) {
-    return String( v || '').trim().toLowerCase().replace(/^to /,'');
-  }
-  
-  function lookup(key){
-    return fetch("/api" + "?func=get_meaning&word=" + encodeURIComponent(key))
-      .then(res => res.json())
-      .then(data => {
-        if (data.success) {
-          if (data.found) {
-            return data.data;
-          } else {
-            return undefined;
-          }
+
+    async function initialize() {
+      try {
+        const data = await getDatas();
+        if (!data.success) {
+          throw new Error(data.message);
         } else {
-          return undefined;
+          const paperElement = document.getElementById('paper');
+
+          const retult = data.result;
+
+          const title = decodeURIComponent(retult.title);
+          const titleHTML = '<h1>' + title + '</h1>';
+
+          const author = decodeURIComponent(retult.author);
+
+          const publishedAt = new Date(decodeURIComponent(retult.publishedAt));
+          const publishedString = publishedAt.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+
+          const imageUrl = decodeURIComponent(retult.urlToImage);
+
+          const articleBody = decodeURIComponent(retult.content);
+          const paragrafs = articleBody.split('\n\n');
+          const paragrafHTML = paragrafs.map(graf => {
+            return '<p>' + graf.replace(/[A-Za-z]+(?:['’-][A-Za-z]+)*/g, function (word) { return '<span class="dict-word">' + word + '</span>'; }) + '</p>';
+          }).join("");
+
+          paperElement.innerHTML =
+            titleHTML +
+            '<p class="meta">By ' + author + '&nbsp;|&nbsp; Published ' + publishedString + '</p>' +
+            '<img src="' + imageUrl + '" alt="">' +
+            paragrafHTML;
+          paperElement.className = 'paper';
+          if (window.markerAttach) window.markerAttach();
         }
-      });
-  }
-  
-  async function show(word){
-    var entry;
-    head.textContent=word; 
-    body.replaceChildren();
-    body.textContent='Looking up…';
-    pop.hidden=false;
-
-    try {
-      entry=await lookup(norm(word));
-    } catch (error) {
-      entry=undefined;
+      } catch (error) {
+        console.error('Error during initialization:', error);
+        var el = document.getElementById('paper');
+        if (el) el.textContent = 'I could not load the article.';
+      }
     }
 
-    if(pop.hidden) return;
-    if (entry == undefined) {
-      body.textContent = 'the word not found in dictionary.';
-    } else {
-      body.textContent = entry;
-    }
-  }
-  
-  document.getElementById('paper').addEventListener(
-    'click',(e) => { 
-      if (document.body.classList.contains('draw')) return;
+    (function () {
+      var pop = document.getElementById('dictPop'), head = document.getElementById('dictHead'), body = document.getElementById('dictBody');
 
-      var el=e.target.closest('.dict-word');
-      if (el) show(el.textContent);
-    }
-  );
+      function norm(v) {
+        return String(v || '').trim().toLowerCase().replace(/^to /, '');
+      }
 
-  document.getElementById('dictClose').addEventListener('click',() => {
-    entry=null;
-    pop.hidden=true;
-  });
-})();
+      function lookup(key) {
+        return fetch("/api" + "?func=get_meaning&word=" + encodeURIComponent(key))
+          .then(res => res.json())
+          .then(data => {
+            if (data.success) {
+              if (data.found) {
+                return data.data;
+              } else {
+                return undefined;
+              }
+            } else {
+              return undefined;
+            }
+          });
+      }
 
-(function(){ // painting
-  var paper=document.getElementById('paper'), cv=document.createElement('canvas'), ctx=cv.getContext('2d');
-  paper.appendChild(cv);
-  var KEY='reading-marker-strokes-v1:'+newsId, strokes=[], cur=null, tool='pen', color='#e03131', esize=24, drawMode=false, dpr=window.devicePixelRatio||1;
-  var ICON={pen:'🖊️',hl:'🖍️',px:'🧽',obj:'🧽'};
-  var ind=document.getElementById('ind');
+      async function show(word) {
+        var entry;
+        head.textContent = word;
+        body.replaceChildren();
+        body.textContent = 'Looking up…';
+        pop.hidden = false;
 
-  try{ var s=localStorage.getItem(KEY); if(s) strokes=JSON.parse(s)||[]; }catch(e){ strokes=[]; }
-  function save(){ try{ localStorage.setItem(KEY, JSON.stringify(strokes)); }catch(e){} }
+        try {
+          entry = await lookup(norm(word));
+        } catch (error) {
+          entry = undefined;
+        }
 
-  function fit(){
-    var r=paper.getBoundingClientRect();
-    cv.width=Math.round(r.width*dpr); cv.height=Math.round(r.height*dpr);
-    redraw();
-  }
-  function paint(st){
-    var w=cv.width/dpr, p=st.p; if(!p.length) return;
-    ctx.save();
-    ctx.lineCap='round'; ctx.lineJoin='round'; ctx.strokeStyle=st.c||'#000';
-    if(st.t==='hl'){ ctx.globalAlpha=.38; ctx.lineWidth=18; ctx.lineCap='butt'; }
-    else if(st.t==='px'){ ctx.globalCompositeOperation='destination-out'; ctx.lineWidth=st.w; }
-    else { ctx.lineWidth=2.6; }
-    ctx.beginPath(); ctx.moveTo(p[0][0]*w,p[0][1]*w);
-    if(p.length===1) ctx.lineTo(p[0][0]*w+.1,p[0][1]*w);
-    for(var i=1;i<p.length;i++) ctx.lineTo(p[i][0]*w,p[i][1]*w);
-    ctx.stroke(); ctx.restore();
-  }
-  function redraw(){
-    ctx.setTransform(dpr,0,0,dpr,0,0);
-    ctx.clearRect(0,0,cv.width/dpr,cv.height/dpr);
-    strokes.forEach(paint); 
-    if(cur&&cur.p) paint(cur);
-  }
-  function pos(e){
-    var r=cv.getBoundingClientRect();
-    return [(e.clientX-r.left)/r.width, (e.clientY-r.top)/r.width, r.width];
-  }
-  function objErase(q){
-    var before=strokes.length, rad=14/q[2];
-    strokes=strokes.filter(function(st){
-      if(st.t==='px') return true;
-      return !st.p.some(function(a){ return Math.hypot(a[0]-q[0],a[1]-q[1])<rad; });
-    });
-    if(strokes.length!==before) redraw();
-  }
-  function showInd(e){
-    if(tool!=='px'){ ind.style.display='none'; return; }
-    ind.style.width=ind.style.height=esize+'px';
-    ind.style.left=e.clientX+'px'; ind.style.top=e.clientY+'px'; ind.style.display='block';
-  }
+        if (pop.hidden) return;
+        if (entry == undefined) {
+          body.textContent = 'the word not found in dictionary.';
+        } else {
+          body.textContent = entry;
+        }
+      }
 
-  cv.addEventListener('pointerdown',function(e){
-    if(!drawMode) return;
-    e.preventDefault(); cv.setPointerCapture(e.pointerId);
-    var q=pos(e);
-    if(tool==='obj'){ cur={obj:true}; objErase(q); return; }
-    if(tool==='px'){ cur={t:'px',w:esize,p:[[q[0],q[1]]]}; showInd(e); redraw(); return; }
-    cur={t:tool,c:color,p:[[q[0],q[1]]]}; redraw();
-  });
-  cv.addEventListener('pointermove',function(e){
-    if(!cur) return;
-    var q=pos(e);
-    if(cur.obj){ objErase(q); return; }
-    cur.p.push([q[0],q[1]]); showInd(e); redraw();
-  });
-  function end(){
-    if(!cur) return;
-    if(!cur.obj) strokes.push(cur);
-    cur=null; ind.style.display='none'; redraw(); save();
-  }
-  cv.addEventListener('pointerup',end);
-  cv.addEventListener('pointercancel',end);
+      document.getElementById('paper').addEventListener(
+        'click', (e) => {
+          if (document.body.classList.contains('draw')) return;
 
-  var modeBtn=document.getElementById('mode'), menuBtn=document.getElementById('menu'), panel=document.getElementById('panel'), sizes=document.getElementById('sizes'), colorsEl=document.getElementById('colors');
-  function setMode(on){
-    drawMode=on; document.body.classList.toggle('draw',on);
-    modeBtn.setAttribute('aria-pressed',on);
-    modeBtn.textContent=on?'✏️':'✋';
-  }
-  function setMenu(open){
-    panel.hidden=!open; menuBtn.setAttribute('aria-expanded',open);
-    menuBtn.textContent=open?'✕':"︙";
-  }
-  modeBtn.onclick = () => { setMode(!drawMode); };
-  menuBtn.onclick = () => { setMenu(panel.hidden); };
+          var el = e.target.closest('.dict-word');
+          if (el) show(el.textContent);
+        }
+      );
 
-  document.querySelectorAll('.tool').forEach(b => {
-    b.onclick = () => {
-      tool=b.dataset.tool;
-      document.querySelectorAll('.tool').forEach(x => {
-        x.setAttribute('aria-pressed',x===b);
+      document.getElementById('dictClose').addEventListener('click', () => {
+        entry = null;
+        pop.hidden = true;
       });
-      
-      sizes.hidden=(tool!=='px');
-      colorsEl.hidden=(tool==='px'||tool==='obj');
-      setMode(true);
-    };
-  });
-  document.querySelectorAll('.size').forEach(b =>{
-    b.onclick = () =>{
-      esize=+b.dataset.s;
-      document.querySelectorAll('.size').forEach(x => {
-        x.setAttribute('aria-pressed',x===b);
+    })();
+
+    (function () { // painting
+      var paper = document.getElementById('paper'), cv = document.createElement('canvas'), ctx = cv.getContext('2d');
+      paper.appendChild(cv);
+      var KEY = 'reading-marker-strokes-v1:' + newsId, strokes = [], cur = null, tool = 'pen', color = '#e03131', esize = 24, drawMode = false, dpr = window.devicePixelRatio || 1;
+      var ICON = { pen: '🖊️', hl: '🖍️', px: '🧽', obj: '🧽' };
+      var ind = document.getElementById('ind');
+      var beforeWritingTool = null;
+
+      try {
+        var s = localStorage.getItem(KEY);
+        if (s) strokes = JSON.parse(s) || [];
+      } catch (e) {
+        strokes = [];
+      }
+
+      function save() {
+        try {
+          localStorage.setItem(KEY, JSON.stringify(strokes));
+        } catch (e) { }
+      }
+
+      function fit() {
+        var r = paper.getBoundingClientRect();
+        cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
+        redraw();
+      }
+      function paint(st) {
+        var w = cv.width / dpr, p = st.p; if (!p.length) return;
+        ctx.save();
+        ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = st.c || '#000';
+        if (st.t === 'hl') { ctx.globalAlpha = .38; ctx.lineWidth = 18; ctx.lineCap = 'butt'; }
+        else if (st.t === 'px') { ctx.globalCompositeOperation = 'destination-out'; ctx.lineWidth = st.w; }
+        else { ctx.lineWidth = 2.6; }
+        ctx.beginPath(); ctx.moveTo(p[0][0] * w, p[0][1] * w);
+        if (p.length === 1) ctx.lineTo(p[0][0] * w + .1, p[0][1] * w);
+        for (var i = 1; i < p.length; i++) ctx.lineTo(p[i][0] * w, p[i][1] * w);
+        ctx.stroke(); ctx.restore();
+      }
+      function redraw() {
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, cv.width / dpr, cv.height / dpr);
+        strokes.forEach(paint);
+        if (cur && cur.p) paint(cur);
+      }
+      function pos(e) {
+        var r = cv.getBoundingClientRect();
+        return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.width, r.width];
+      }
+      function objErase(q) {
+        var before = strokes.length, rad = 14 / q[2];
+        strokes = strokes.filter(function (st) {
+          if (st.t === 'px') return true;
+          return !st.p.some(function (a) { return Math.hypot(a[0] - q[0], a[1] - q[1]) < rad; });
+        });
+        if (strokes.length !== before) redraw();
+      }
+      function showInd(e) {
+        if (tool !== 'px') { ind.style.display = 'none'; return; }
+        ind.style.width = ind.style.height = esize + 'px';
+        ind.style.left = e.clientX + 'px'; ind.style.top = e.clientY + 'px'; ind.style.display = 'block';
+      }
+
+
+      cv.addEventListener('pointerdown', function (e) {
+        if (!drawMode) return;
+        e.preventDefault(); cv.setPointerCapture(e.pointerId);
+        var q = pos(e);
+        if (tool === 'obj') { cur = { obj: true }; objErase(q); return; }
+        if (tool === 'px') { cur = { t: 'px', w: esize, p: [[q[0], q[1]]] }; showInd(e); redraw(); return; }
+        cur = { t: tool, c: color, p: [[q[0], q[1]]] }; redraw();
       });
-    };
-  });
-
-  document.querySelectorAll('.sw').forEach(b => {
-    b.onclick = () => {
-      color=b.dataset.c;
-      document.querySelectorAll('.sw').forEach(x =>{
-        x.setAttribute('aria-pressed',x===b);
+      cv.addEventListener('pointermove', function (e) {
+        if (!cur) return;
+        var q = pos(e);
+        if (cur.obj) { objErase(q); return; }
+        cur.p.push([q[0], q[1]]); showInd(e); redraw();
       });
-      if (tool !== 'pen' && tool !== 'hl') document.querySelector('[data-tool="pen"]').click(); 
-      else setMode(true);
-    };
-  });
+      function end() {
+        if (!cur) return;
+        if (!cur.obj) strokes.push(cur);
+        cur = null; ind.style.display = 'none'; redraw(); save();
+      }
+      cv.addEventListener('pointerup', end);
+      cv.addEventListener('pointercancel', end);
 
-  document.getElementById('undo').onclick=function(){ strokes.pop(); redraw(); save(); };
-  document.getElementById('clear').onclick=function(){
-    if(strokes.length && confirm('Are you sure you want to delete all?')){ strokes=[]; redraw(); save(); }
-  };
+      var modeBtn = document.getElementById('mode'),
+          menuBtn = document.getElementById('menu'),
+          switchToolBtn = document.getElementById("pe_switch"),
+          panel = document.getElementById('panel'),
+          sizes = document.getElementById('sizes'),
+          colorsEl = document.getElementById('colors');
 
-  window.markerAttach=function(){ if(cv.parentNode!==paper) paper.appendChild(cv); fit(); };
-  if(window.ResizeObserver) new ResizeObserver(fit).observe(paper); else window.addEventListener('resize',fit);
-  fit();
-  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(fit);
-})();
-</script>
+      function setMode(on) {
+        drawMode = on; document.body.classList.toggle('draw', on);
+        modeBtn.setAttribute('aria-pressed', on);
+        modeBtn.textContent = on ? '✏️' : '✋';
+      }
+      function setMenu(open) {
+        panel.hidden = !open; menuBtn.setAttribute('aria-expanded', open);
+        menuBtn.textContent = open ? '✕' : "︙";
+      }
+      function switchTool() {
+        if (beforeWritingTool !== null) {
+          tool = beforeWritingTool;
+          beforeWritingTool = null;
+        } else {
+          beforeWritingTool = tool;
+          tool = "px";
+        }
+        switchToolBtn.textContent = ICON[tool];
+      }
+
+      modeBtn.onclick = () => { setMode(!drawMode); };
+      menuBtn.onclick = () => { setMenu(panel.hidden); };
+      switchToolBtn.onclick = () => { switchTool(); };
+
+      document.querySelectorAll('.tool').forEach(b => {
+        b.onclick = () => {
+          tool = b.dataset.tool;
+          document.querySelectorAll('.tool').forEach(x => {
+            x.setAttribute('aria-pressed', x === b);
+          });
+
+          sizes.hidden = (tool !== 'px');
+          colorsEl.hidden = (tool === 'px' || tool === 'obj');
+          setMode(true);
+        };
+      });
+      document.querySelectorAll('.size').forEach(b => {
+        b.onclick = () => {
+          esize = +b.dataset.s;
+          document.querySelectorAll('.size').forEach(x => {
+            x.setAttribute('aria-pressed', x === b);
+          });
+        };
+      });
+
+      document.querySelectorAll('.sw').forEach(b => {
+        b.onclick = () => {
+          color = b.dataset.c;
+          document.querySelectorAll('.sw').forEach(x => {
+            x.setAttribute('aria-pressed', x === b);
+          });
+          if (tool !== 'pen' && tool !== 'hl') document.querySelector('[data-tool="pen"]').click();
+          else setMode(true);
+        };
+      });
+
+      document.getElementById('undo').onclick = function () { strokes.pop(); redraw(); save(); };
+      document.getElementById('clear').onclick = function () {
+        if (strokes.length && confirm('Are you sure you want to delete all?')) { strokes = []; redraw(); save(); }
+      };
+
+      window.markerAttach = function () { if (cv.parentNode !== paper) paper.appendChild(cv); fit(); };
+      if (window.ResizeObserver) new ResizeObserver(fit).observe(paper); else window.addEventListener('resize', fit);
+      fit();
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+    })();
+  </script>
 </body>
+
 </html>

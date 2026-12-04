@@ -646,10 +646,19 @@
     })();
 
     (function () { // painting
-      var paper = document.getElementById('paper'), cv = document.createElement('canvas'), ctx = cv.getContext('2d');
-      paper.appendChild(cv);
-      var KEY = 'reading-marker-strokes-v1:' + newsId, strokes = [], cur = null, tool = 'pen', color = '#e03131', esize = 24, drawMode = false, dpr = window.devicePixelRatio || 1;
-      var ICON = { pen: '🖊️', hl: '🖍️', px: '🧽', obj: '🧽' };
+      var paper = document.getElementById('paper'),
+        cv = document.createElement('canvas'),
+        ctx = cv.getContext('2d');
+        paper.appendChild(cv);
+      var KEY = 'reading-marker-strokes-v1:' + newsId,
+        strokes = [],
+        cur = null,
+        tool = 'pen',
+        color = '#e03131',
+        esize = 24,
+        drawMode = false,
+        dpr = window.devicePixelRatio || 1;
+      var ICON = { pen: '🖊️', hl: '🖍️', px: '🧽'};
       var ind = document.getElementById('ind');
       var beforeWritingTool = null;
 
@@ -693,14 +702,6 @@
         var r = cv.getBoundingClientRect();
         return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.width, r.width];
       }
-      function objErase(q) {
-        var before = strokes.length, rad = 14 / q[2];
-        strokes = strokes.filter(function (st) {
-          if (st.t === 'px') return true;
-          return !st.p.some(function (a) { return Math.hypot(a[0] - q[0], a[1] - q[1]) < rad; });
-        });
-        if (strokes.length !== before) redraw();
-      }
       function showInd(e) {
         if (tool !== 'px') { ind.style.display = 'none'; return; }
         ind.style.width = ind.style.height = esize + 'px';
@@ -710,22 +711,33 @@
 
       cv.addEventListener('pointerdown', function (e) {
         if (!drawMode) return;
-        e.preventDefault(); cv.setPointerCapture(e.pointerId);
+        e.preventDefault();
+        cv.setPointerCapture(e.pointerId);
         var q = pos(e);
-        if (tool === 'obj') { cur = { obj: true }; objErase(q); return; }
-        if (tool === 'px') { cur = { t: 'px', w: esize, p: [[q[0], q[1]]] }; showInd(e); redraw(); return; }
-        cur = { t: tool, c: color, p: [[q[0], q[1]]] }; redraw();
+        if (tool === 'px') {
+          cur = { t: 'px', w: esize, p: [[q[0], q[1]]] };
+          showInd(e);
+          redraw();
+          return;
+        }
+        cur = { t: tool, c: color, p: [[q[0], q[1]]] };
+        redraw();
       });
+
       cv.addEventListener('pointermove', function (e) {
         if (!cur) return;
         var q = pos(e);
-        if (cur.obj) { objErase(q); return; }
-        cur.p.push([q[0], q[1]]); showInd(e); redraw();
+        cur.p.push([q[0], q[1]]);
+        showInd(e);
+        redraw();
       });
+      
       function end() {
         if (!cur) return;
-        if (!cur.obj) strokes.push(cur);
-        cur = null; ind.style.display = 'none'; redraw(); save();
+        cur = null;
+        ind.style.display = 'none';
+        redraw();
+        save();
       }
       cv.addEventListener('pointerup', end);
       cv.addEventListener('pointercancel', end);
@@ -769,7 +781,7 @@
           });
 
           sizes.hidden = (tool !== 'px');
-          colorsEl.hidden = (tool === 'px' || tool === 'obj');
+          colorsEl.hidden = (tool === 'px');
           setMode(true);
         };
       });

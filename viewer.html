@@ -586,6 +586,65 @@
       }
     }
 
+    var updateFixedUI = (function () {
+      var vv = window.visualViewport;
+      var dock = document.querySelector('.dock');
+      var dictPop = document.getElementById('dictPop');
+      if (!vv || !dock || !dictPop) return function () {};
+
+      var safeProbe = document.createElement('div');
+      safeProbe.style.cssText = 'position:fixed;top:0;left:0;width:0;height:0;overflow:hidden;visibility:hidden;pointer-events:none;' +
+        'padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);';
+      document.body.appendChild(safeProbe);
+
+      [dock, dictPop].forEach(function (el) {
+        el.style.left = '0px';
+        el.style.top = '0px';
+        el.style.right = 'auto';
+        el.style.bottom = 'auto';
+        el.style.transformOrigin = '0 0';
+      });
+
+      function update() {
+        if (!vv.width || !vv.height || !vv.scale) return;
+        var s = vv.scale;
+        var inv = 1 / s;
+        var safe = getComputedStyle(safeProbe);
+        var safeLeft = parseFloat(safe.paddingLeft) || 0;
+        var safeRight = parseFloat(safe.paddingRight) || 0;
+        var safeBottom = parseFloat(safe.paddingBottom) || 0;
+
+        var dockH = dock.offsetHeight;
+        var dx = vv.offsetLeft + (12 + safeLeft) * inv;
+        var dy = vv.offsetTop + vv.height - (dockH + 12 + safeBottom) * inv;
+        dock.style.transform = 'translate3d(' + dx + 'px, ' + dy + 'px, 0) scale(' + inv + ')';
+
+        if (!dictPop.hidden) {
+          var nextW = Math.max(0, Math.round((vv.width * s - 24 - safeLeft - safeRight) * 100) / 100) + 'px';
+          var nextMaxH = Math.max(0, Math.round(Math.min(vv.height * s * 0.42, 360) * 100) / 100) + 'px';
+          if (dictPop.style.width !== nextW) dictPop.style.width = nextW;
+          if (dictPop.style.maxHeight !== nextMaxH) dictPop.style.maxHeight = nextMaxH;
+
+          var popH = dictPop.offsetHeight;
+          var px = vv.offsetLeft + (12 + safeLeft) * inv;
+          var py = vv.offsetTop + vv.height - (popH + 12 + safeBottom) * inv;
+          dictPop.style.transform = 'translate3d(' + px + 'px, ' + py + 'px, 0) scale(' + inv + ')';
+        }
+      }
+
+      vv.addEventListener('resize', update);
+      vv.addEventListener('scroll', update);
+      window.addEventListener('resize', update);
+      window.addEventListener('scroll', update, { passive: true });
+      if (window.ResizeObserver) {
+        var ro = new ResizeObserver(update);
+        ro.observe(dock);
+        ro.observe(dictPop);
+      }
+      update();
+      return update;
+    })();
+
     (function () {
       var pop = document.getElementById('dictPop'), head = document.getElementById('dictHead'), body = document.getElementById('dictBody');
 
@@ -615,6 +674,7 @@
         body.replaceChildren();
         body.textContent = 'Looking up…';
         pop.hidden = false;
+        updateFixedUI();
 
         try {
           entry = await lookup(norm(word));
@@ -628,6 +688,7 @@
         } else {
           body.textContent = entry;
         }
+        updateFixedUI();
       }
 
       document.getElementById('paper').addEventListener(
@@ -745,6 +806,7 @@
       function setMenu(open) {
         panel.hidden = !open; menuBtn.setAttribute('aria-expanded', open);
         menuBtn.textContent = open ? '✕' : "︙";
+        updateFixedUI();
       }
       function switchTool() {
         if (beforeWritingTool !== null) {

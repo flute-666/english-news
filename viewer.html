@@ -774,6 +774,7 @@
       var activeTouchPointers = new Set();
       var tempScrollPhase = null; // null | 'entering' | 'ready' | 'scrolling'
       var touchedSecondPointer = false;
+      var lastTouchTime = 0;
 
       function cancelStroke() {
         if (!cur) return;
@@ -801,14 +802,21 @@
       }
 
       cv.addEventListener('pointerdown', async function (e) {
-        touchedSecondPointer = false;
         if (!drawMode) return;
+        
+        touchedSecondPointer = false;
+        if (Date.now() - lastTouchTime < 200) {
+          return;
+        }
+        lastTouchTime = 0;
+
         cv.addEventListener('pointerdown', confirmSecondTouch, { once: true });
-        await sleep(140);
+        await sleep(100);
         cv.removeEventListener('pointerdown', confirmSecondTouch, { once: true });
 
         if (touchedSecondPointer) {
           setTemporaryScrollMode();
+          lastTouchTime = Date.now();
           return;
         }
 

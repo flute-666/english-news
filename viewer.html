@@ -795,13 +795,16 @@
         new Promise(resolve => setTimeout(resolve, ms));
       }
 
+      function confirmSecondTouch() {
+        touchedSecondPointer = true;
+        cancelStroke();
+      }
+
       cv.addEventListener('pointerdown', async function (e) {
         if (!drawMode) return;
-        cv.addEventListener('pointerdown', () => {
-          touchedSecondPointer =  true;
-          cancelStroke();
-        }, { once: true });
+        cv.addEventListener('pointerdown', confirmSecondTouch, { once: true });
         await sleep(140);
+        cv.removeEventListener('pointerdown', confirmSecondTouch, { once: true });
         if (touchedSecondPointer) {
           setTemporaryScrollMode();
         }

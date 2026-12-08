@@ -785,9 +785,10 @@
       function setTemporaryScrollMode() {
         cancelStroke();
         activeTouchPointers.clear();
+        touchedSecondPointer = false;
         setMode(false);
         // tempScrollPhase = 'entering';
-        window.addEventListener('touchend', setMode(true), { once: true });
+        //window.addEventListener('touchend', setMode(true), { once: true });
       }
 
       async function sleep(ms) {
@@ -828,6 +829,7 @@
       }
       cv.addEventListener('pointerup', end);
       cv.addEventListener('pointercancel', end);
+
       var trash1 = `
       function dropTouchPointer(e) {
         if (e.pointerType === 'touch') activeTouchPointers.delete(e.pointerId);

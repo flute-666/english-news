@@ -815,6 +815,10 @@
         } else {
           setTool("px");
         }
+        switchButtonInitalize();
+      }
+
+      function switchButtonInitalize() {
         switchToolBtn.textContent = ICON[tool];
       }
 
@@ -826,6 +830,7 @@
           beforePenTool = tool;
           tool = nextTool;
         }
+        switchButtonInitalize();
         return nextTool;
       }
 

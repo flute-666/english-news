@@ -794,6 +794,7 @@
         if (e.pointerType === 'touch') {
           activeTouchPointers.add(e.pointerId);
           if (activeTouchPointers.size >= 2) {
+            console.log('Two-finger touch detected' + activeTouchPointers.size);
             setTemporaryScrollMode();
             return;
           }

@@ -794,7 +794,7 @@
         if (e.pointerType === 'touch') {
           activeTouchPointers.add(e.pointerId);
           if (activeTouchPointers.size >= 2) {
-            enterTempScroll();
+            setTemporaryScrollMode();
             return;
           }
         }
@@ -847,7 +847,7 @@
       window.addEventListener('touchend', onTouchFinish, { passive: true });
       window.addEventListener('touchcancel', onTouchFinish, { passive: true });
       `
-      
+
       var modeBtn = document.getElementById('mode'),
           menuBtn = document.getElementById('menu'),
           switchToolBtn = document.getElementById("pe_switch"),

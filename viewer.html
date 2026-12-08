@@ -804,13 +804,12 @@
         touchedSecondPointer = false;
         if (!drawMode) return;
         cv.addEventListener('pointerdown', confirmSecondTouch, { once: true });
-        const start = Date.now();
         await sleep(140);
-        const end = Date.now();
-        console.log('actual', end - start);
         cv.removeEventListener('pointerdown', confirmSecondTouch, { once: true });
+
         if (touchedSecondPointer) {
           setTemporaryScrollMode();
+          return;
         }
 
         e.preventDefault();

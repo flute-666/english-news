@@ -797,7 +797,10 @@
 
       cv.addEventListener('pointerdown', async function (e) {
         if (!drawMode) return;
-        cv.addEventListener('pointerdown', () => {touchedSecondPointer =  true}, { once: true });
+        cv.addEventListener('pointerdown', () => {
+          touchedSecondPointer =  true;
+          cancelStroke();
+        }, { once: true });
         await sleep(140);
         if (touchedSecondPointer) {
           setTemporaryScrollMode();

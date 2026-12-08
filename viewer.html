@@ -773,6 +773,7 @@
 
       var activeTouchPointers = new Set();
       var tempScrollPhase = null; // null | 'entering' | 'ready' | 'scrolling'
+      var touchedSecondPointer = false;
 
       function cancelStroke() {
         if (!cur) return;
@@ -789,20 +790,29 @@
         window.addEventListener('touchend', setMode(true), { once: true });
       }
 
-      cv.addEventListener('pointerdown', function (e) {
+      async function sleep(ms) {
+        new Promise(resolve => setTimeout(resolve, ms));
+      }
+
+      cv.addEventListener('pointerdown', async function (e) {
         if (!drawMode) return;
-        if (e.pointerType === 'touch') {
-          activeTouchPointers.add(e.pointerId);
-          if (activeTouchPointers.size >= 2) {
-            console.log('Two-finger touch detected' + activeTouchPointers.size);
-            setTemporaryScrollMode();
-            return;
-          }
+        cv.addEventListener('pointerdown', () => {touchedSecondPointer =  true}, { once: true });
+        await sleep(140);
+        if (touchedSecondPointer) {
+          setTemporaryScrollMode();
         }
-        e.preventDefault(); cv.setPointerCapture(e.pointerId);
+
+        e.preventDefault();
+        cv.setPointerCapture(e.pointerId);
         var q = pos(e);
-        if (tool === 'px') { cur = { t: 'px', w: esize, p: [[q[0], q[1]]] }; showInd(e); redraw(); return; }
-        cur = { t: tool, c: color, p: [[q[0], q[1]]] }; redraw();
+        if (tool === 'px') {
+          cur = { t: 'px', w: esize, p: [[q[0], q[1]]] };
+          showInd(e);
+          redraw();
+          return;
+        }
+        cur = { t: tool, c: color, p: [[q[0], q[1]]] };
+        redraw();
       });
 
       cv.addEventListener('pointermove', function (e) {

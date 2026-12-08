@@ -781,11 +781,12 @@
         redraw();
       }
 
-      function enterTempScroll() {
+      function setTemporaryScrollMode() {
         cancelStroke();
         activeTouchPointers.clear();
         setMode(false);
-        tempScrollPhase = 'entering';
+        // tempScrollPhase = 'entering';
+        window.addEventListener('touchend', setMode(true), { once: true });
       }
 
       cv.addEventListener('pointerdown', function (e) {
@@ -802,11 +803,13 @@
         if (tool === 'px') { cur = { t: 'px', w: esize, p: [[q[0], q[1]]] }; showInd(e); redraw(); return; }
         cur = { t: tool, c: color, p: [[q[0], q[1]]] }; redraw();
       });
+
       cv.addEventListener('pointermove', function (e) {
         if (!cur) return;
         var q = pos(e);
         cur.p.push([q[0], q[1]]); showInd(e); redraw();
       });
+
       function end() {
         if (!cur) return;
         if (!cur.obj) strokes.push(cur);
@@ -814,13 +817,13 @@
       }
       cv.addEventListener('pointerup', end);
       cv.addEventListener('pointercancel', end);
-
+      var trash1 = `
       function dropTouchPointer(e) {
         if (e.pointerType === 'touch') activeTouchPointers.delete(e.pointerId);
       }
       window.addEventListener('pointerup', dropTouchPointer);
       window.addEventListener('pointercancel', dropTouchPointer);
-
+      
       window.addEventListener('touchstart', function (e) {
         if (e.target instanceof Element && e.target.closest('.dock, #dictPop')) return;
         if (drawMode && e.touches.length >= 2) {
@@ -831,6 +834,7 @@
           tempScrollPhase = 'scrolling';
         }
       }, { passive: true });
+      
 
       function onTouchFinish(e) {
         if (e.touches.length > 0) return;
@@ -842,7 +846,8 @@
       }
       window.addEventListener('touchend', onTouchFinish, { passive: true });
       window.addEventListener('touchcancel', onTouchFinish, { passive: true });
-
+      `
+      
       var modeBtn = document.getElementById('mode'),
           menuBtn = document.getElementById('menu'),
           switchToolBtn = document.getElementById("pe_switch"),
@@ -858,6 +863,7 @@
         modeBtn.setAttribute('aria-pressed', on);
         modeBtn.textContent = on ? '✏️' : '✋';
       }
+
       function setMenu(open) {
         panel.hidden = !open; menuBtn.setAttribute('aria-expanded', open);
         menuBtn.textContent = open ? '✕' : "︙";

@@ -806,7 +806,9 @@
         console.log('pointerdown', e.pointerType, e.pointerId, activeTouchPointers);
         
         touchedSecondPointer = false;
-        if (Date.now() - lastTouchTime < 200) {
+        const betweenTouches = Date.now() - lastTouchTime;
+        console.log('betweenTouches', betweenTouches);
+        if (betweenTouches < 200) {
           return;
         }
         lastTouchTime = 0;

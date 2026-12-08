@@ -803,6 +803,7 @@
 
       cv.addEventListener('pointerdown', async function (e) {
         if (!drawMode) return;
+        console.log('pointerdown', e.pointerType, e.pointerId, activeTouchPointers);
         
         touchedSecondPointer = false;
         if (Date.now() - lastTouchTime < 200) {

@@ -773,8 +773,32 @@
       }
 
 
+      var activeTouchPointers = new Set();
+      var tempScrollPhase = null; // null | 'entering' | 'ready' | 'scrolling'
+
+      function cancelStroke() {
+        if (!cur) return;
+        cur = null;
+        ind.style.display = 'none';
+        redraw();
+      }
+
+      function enterTempScroll() {
+        cancelStroke();
+        activeTouchPointers.clear();
+        setMode(false);
+        tempScrollPhase = 'entering';
+      }
+
       cv.addEventListener('pointerdown', function (e) {
         if (!drawMode) return;
+        if (e.pointerType === 'touch') {
+          activeTouchPointers.add(e.pointerId);
+          if (activeTouchPointers.size >= 2) {
+            enterTempScroll();
+            return;
+          }
+        }
         e.preventDefault(); cv.setPointerCapture(e.pointerId);
         var q = pos(e);
         if (tool === 'px') { cur = { t: 'px', w: esize, p: [[q[0], q[1]]] }; showInd(e); redraw(); return; }
@@ -793,6 +817,34 @@
       cv.addEventListener('pointerup', end);
       cv.addEventListener('pointercancel', end);
 
+      function dropTouchPointer(e) {
+        if (e.pointerType === 'touch') activeTouchPointers.delete(e.pointerId);
+      }
+      window.addEventListener('pointerup', dropTouchPointer);
+      window.addEventListener('pointercancel', dropTouchPointer);
+
+      window.addEventListener('touchstart', function (e) {
+        if (e.target instanceof Element && e.target.closest('.dock, #dictPop')) return;
+        if (drawMode && e.touches.length >= 2) {
+          if (tempScrollPhase !== 'entering') enterTempScroll();
+          return;
+        }
+        if (tempScrollPhase === 'ready') {
+          tempScrollPhase = 'scrolling';
+        }
+      }, { passive: true });
+
+      function onTouchFinish(e) {
+        if (e.touches.length > 0) return;
+        if (tempScrollPhase === 'entering') {
+          tempScrollPhase = 'ready';
+        } else if (tempScrollPhase === 'scrolling') {
+          setMode(true);
+        }
+      }
+      window.addEventListener('touchend', onTouchFinish, { passive: true });
+      window.addEventListener('touchcancel', onTouchFinish, { passive: true });
+
       var modeBtn = document.getElementById('mode'),
           menuBtn = document.getElementById('menu'),
           switchToolBtn = document.getElementById("pe_switch"),
@@ -801,6 +853,7 @@
           colorsEl = document.getElementById('colors');
 
       function setMode(on) {
+        tempScrollPhase = null;
         drawMode = on; document.body.classList.toggle('draw', on);
         modeBtn.setAttribute('aria-pressed', on);
         modeBtn.textContent = on ? '✏️' : '✋';

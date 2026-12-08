@@ -806,7 +806,7 @@
         const start = Date.now();
         await sleep(140);
         const end = Date.now();
-        console.log('sleep', ms, 'actual', end - start);
+        console.log('actual', end - start);
         cv.removeEventListener('pointerdown', confirmSecondTouch, { once: true });
         if (touchedSecondPointer) {
           setTemporaryScrollMode();

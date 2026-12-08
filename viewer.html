@@ -722,7 +722,7 @@
           dpr = window.devicePixelRatio || 1;
       var ICON = { pen: '🖊️', hl: '🖍️', px: '🧽', obj: '🧽' };
       var ind = document.getElementById('ind');
-      var beforeWritingTool = null;
+      var beforePenTool = null;
 
       try {
         var s = localStorage.getItem(KEY);
@@ -808,15 +808,25 @@
         menuBtn.textContent = open ? '✕' : "︙";
         updateFixedUI();
       }
+
       function switchTool() {
-        if (beforeWritingTool !== null) {
-          tool = beforeWritingTool;
-          beforeWritingTool = null;
+        if (beforePenTool !== null) {
+          setTool(beforePenTool);
         } else {
-          beforeWritingTool = tool;
-          tool = "px";
+          setTool("px");
         }
         switchToolBtn.textContent = ICON[tool];
+      }
+
+      function setTool(nextTool) {
+        if (nextTool === "pen" || nextTool === "hl") {
+          beforePenTool = null;
+          tool = nextTool;
+        } else {
+          beforePenTool = tool;
+          tool = nextTool;
+        }
+        return nextTool;
       }
 
       modeBtn.onclick = () => { setMode(!drawMode); };
@@ -825,7 +835,7 @@
 
       document.querySelectorAll('.tool').forEach(b => {
         b.onclick = () => {
-          tool = b.dataset.tool;
+          setTool(b.dataset.tool);
           document.querySelectorAll('.tool').forEach(x => {
             x.setAttribute('aria-pressed', x === b);
           });

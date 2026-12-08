@@ -521,7 +521,7 @@
             return '<a href="' + NEWS_BASE_URL + '?newsId=' + decodeURIComponent(news.newsId) + '">' +
               '<img src="' + decodeURIComponent(news.urlToImage) + '" alt="sub hero news image">' +
               '<h3>' + decodeURIComponent(news.title) + '</h3>' +
-              '<div class="meta">' + (howMformatAgoanyHoursAgo(new Date(decodeURIComponent(news.publishedAt)))) + '</div>' +
+              '<div class="meta">' + (howManyHoursAgo(new Date(decodeURIComponent(news.publishedAt)))) + '</div>' +
               '</a>';
           }).join("");
 

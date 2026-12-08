@@ -724,8 +724,6 @@
       var ind = document.getElementById('ind');
       var beforePenTool = null;
 
-      switchButtonInitialize();
-
       try {
         var s = localStorage.getItem(KEY);
         if (s) strokes = JSON.parse(s) || [];
@@ -851,6 +849,8 @@
           panel = document.getElementById('panel'),
           sizes = document.getElementById('sizes'),
           colorsEl = document.getElementById('colors');
+
+      switchToolInitialize();
 
       function setMode(on) {
         tempScrollPhase = null;

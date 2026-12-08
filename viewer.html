@@ -801,6 +801,7 @@
       }
 
       cv.addEventListener('pointerdown', async function (e) {
+        touchedSecondPointer = false;
         if (!drawMode) return;
         cv.addEventListener('pointerdown', confirmSecondTouch, { once: true });
         const start = Date.now();

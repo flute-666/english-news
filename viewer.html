@@ -713,7 +713,7 @@
       paper.appendChild(cv);
 
       var KEY = 'reading-marker-strokes-v1:' + newsId,
-      strokes = [],
+          strokes = [],
           cur = null,
           tool = 'pen',
           color = '#e03131',
@@ -739,20 +739,41 @@
 
       function fit() {
         var r = paper.getBoundingClientRect();
-        cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
+        cv.width = Math.round(r.width * dpr);
+        cv.height = Math.round(r.height * dpr);
         redraw();
       }
+
       function paint(st) {
-        var w = cv.width / dpr, p = st.p; if (!p.length) return;
+        var w = cv.width / dpr,
+            p = st.p;
+        if (!p.length) return;
+
         ctx.save();
-        ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = st.c || '#000';
-        if (st.t === 'hl') { ctx.globalAlpha = .38; ctx.lineWidth = 18; ctx.lineCap = 'butt'; }
-        else if (st.t === 'px') { ctx.globalCompositeOperation = 'destination-out'; ctx.lineWidth = st.w; }
-        else { ctx.lineWidth = 2.6; }
-        ctx.beginPath(); ctx.moveTo(p[0][0] * w, p[0][1] * w);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.strokeStyle = st.c || '#000';
+
+        if (st.t === 'hl') {
+          ctx.globalAlpha = .38;
+          ctx.lineWidth = 18;
+          ctx.lineCap = 'butt';
+        } else if (st.t === 'px') {
+          ctx.globalCompositeOperation = 'destination-out';
+          ctx.lineWidth = st.w;
+        } else {
+          ctx.lineWidth = 2.6;
+        }
+
+        ctx.beginPath();
+        ctx.moveTo(p[0][0] * w, p[0][1] * w);
         if (p.length === 1) ctx.lineTo(p[0][0] * w + .1, p[0][1] * w);
-        for (var i = 1; i < p.length; i++) ctx.lineTo(p[i][0] * w, p[i][1] * w);
-        ctx.stroke(); ctx.restore();
+
+        for (var i = 1; i < p.length; i++) {
+          ctx.lineTo(p[i][0] * w, p[i][1] * w);
+        }
+        ctx.stroke();
+        ctx.restore();
       }
       function redraw() {
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -765,9 +786,15 @@
         return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.width, r.width];
       }
       function showInd(e) {
-        if (tool !== 'px') { ind.style.display = 'none'; return; }
+        if (tool !== 'px') {
+          ind.style.display = 'none';
+          return;
+        }
+
         ind.style.width = ind.style.height = esize + 'px';
-        ind.style.left = e.clientX + 'px'; ind.style.top = e.clientY + 'px'; ind.style.display = 'block';
+        ind.style.left = e.clientX + 'px';
+        ind.style.top = e.clientY + 'px';
+        ind.style.display = 'block';
       }
 
       cv.addEventListener('pointerdown', function (e) {
@@ -853,35 +880,6 @@
         colorsEl.hidden = (tool === 'px');
       }
 
-      function switchButtonInitialize() {
-        switchToolBtn.textContent = ICON[tool];
-        toolSelectButtonInitialize(tool);
-      }
-
-      function menuPanelInitialize() {
-        sizes.hidden = (tool !== 'px');
-        colorsEl.hidden = (tool === 'px');
-      }
-
-      function toolSelectButtonInitialize(nowTool) {
-        document.querySelectorAll('.tool').forEach(x => {
-          x.setAttribute('aria-pressed', x.dataset.tool === nowTool);
-        });
-        menuPanelInitialize();
-      }
-
-      function setTool(nextTool) {
-        if (nextTool === "pen" || nextTool === "hl") {
-          beforePenTool = null;
-          tool = nextTool;
-        } else {
-          beforePenTool = tool;
-          tool = nextTool;
-        }
-        setToolAndControllerInitialize(nextTool);
-        return nextTool;
-      }
-
       modeBtn.onclick = () => { setMode(!drawMode); };
       menuBtn.onclick = () => { setMenu(panel.hidden); };
       switchToolBtn.onclick = () => { switchTool(); };
@@ -889,10 +887,6 @@
       document.querySelectorAll('.tool').forEach(b => {
         b.onclick = () => {
           setToolAndControllerInitialize(b.dataset.tool);
-          // setTool(b.dataset.tool);
-          // toolSelectButtonInitialize(b.dataset.tool);
-
-          // menuPanelInitialize();
           setMode(true);
         };
       });
@@ -912,8 +906,11 @@
           document.querySelectorAll('.sw').forEach(x => {
             x.setAttribute('aria-pressed', x === b);
           });
-          if (tool !== 'pen' && tool !== 'hl') document.querySelector('[data-tool="pen"]').click();
-          else setMode(true);
+          if (tool !== 'pen' && tool !== 'hl') {
+            document.querySelector('[data-tool="pen"]').click();
+          } else {
+            setMode(true);
+          }
         };
       });
 
@@ -942,7 +939,7 @@
       } else {
         window.addEventListener('resize', fit);
       }
-      
+
       fit();
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
     })();

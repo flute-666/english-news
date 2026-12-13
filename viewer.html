@@ -827,7 +827,7 @@
         if (beforePenTool !== null) {
           setTool(beforePenTool);
         } else {
-          setTool("px");
+          setTool("px" === tool ? "pen" : "px");
         }
         switchButtonInitialize();
       }

@@ -809,7 +809,7 @@
           sizes = document.getElementById('sizes'),
           colorsEl = document.getElementById('colors');
 
-      switchButtonInitialize();
+      setToolAndControllerInitialize(tool);
 
       function setMode(on) {
         drawMode = on; document.body.classList.toggle('draw', on);
@@ -825,11 +825,32 @@
 
       function switchTool() {
         if (beforePenTool !== null) {
-          setTool(beforePenTool);
+          setToolAndControllerInitialize(beforePenTool);
         } else {
-          setTool("px" === tool ? "pen" : "px");
+          setToolAndControllerInitialize("px" === tool ? "pen" : "px");
         }
-        switchButtonInitialize();
+      }
+
+      function setToolAndControllerInitialize(newTool) {
+        if (newTool && (newTool === "pen" || newTool === "hl")) {
+          beforePenTool = null;
+          tool = newTool;
+        } else if (newTool && newTool === "px") {
+          beforePenTool = tool;
+          tool = newTool;
+        } else {
+          beforePenTool = null;
+          tool = "pen";
+        }
+
+        switchToolBtn.textContent = ICON[tool];
+
+        document.querySelectorAll('.tool').forEach(x => {
+          x.setAttribute('aria-pressed', x.dataset.tool === tool);
+        });
+
+        sizes.hidden = (tool !== 'px');
+        colorsEl.hidden = (tool === 'px');
       }
 
       function switchButtonInitialize() {
@@ -857,8 +878,7 @@
           beforePenTool = tool;
           tool = nextTool;
         }
-        switchButtonInitialize();
-        menuPanelInitialize();
+        setToolAndControllerInitialize(nextTool);
         return nextTool;
       }
 
@@ -868,10 +888,11 @@
 
       document.querySelectorAll('.tool').forEach(b => {
         b.onclick = () => {
-          setTool(b.dataset.tool);
-          toolSelectButtonInitialize(b.dataset.tool);
+          setToolAndControllerInitialize(b.dataset.tool);
+          // setTool(b.dataset.tool);
+          // toolSelectButtonInitialize(b.dataset.tool);
 
-          menuPanelInitialize();
+          // menuPanelInitialize();
           setMode(true);
         };
       });
@@ -896,13 +917,32 @@
         };
       });
 
-      document.getElementById('undo').onclick = function () { strokes.pop(); redraw(); save(); };
+      document.getElementById('undo').onclick = function () {
+        strokes.pop();
+        redraw();
+        save();
+      };
       document.getElementById('clear').onclick = function () {
-        if (strokes.length && confirm('Are you sure you want to delete all?')) { strokes = []; redraw(); save(); }
+        if (strokes.length && confirm('Are you sure you want to delete all?')) {
+          strokes = [];
+          redraw();
+          save();
+        }
       };
 
-      window.markerAttach = function () { if (cv.parentNode !== paper) paper.appendChild(cv); fit(); };
-      if (window.ResizeObserver) new ResizeObserver(fit).observe(paper); else window.addEventListener('resize', fit);
+      window.markerAttach = function () {
+        if (cv.parentNode !== paper) {
+          paper.appendChild(cv);
+          fit();
+        } 
+      };
+
+      if (window.ResizeObserver) {
+        new ResizeObserver(fit).observe(paper);
+      } else {
+        window.addEventListener('resize', fit);
+      }
+      
       fit();
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
     })();

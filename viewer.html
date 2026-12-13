@@ -837,14 +837,16 @@
         toolSelectButtonInitialize(tool);
       }
 
-      function toolIsPen() {
-        return tool === "pen" || tool === "hl";
+      function menuPanelInitialize() {
+        sizes.hidden = (tool !== 'px');
+        colorsEl.hidden = (tool === 'px');
       }
 
       function toolSelectButtonInitialize(nowTool) {
         document.querySelectorAll('.tool').forEach(x => {
           x.setAttribute('aria-pressed', x.dataset.tool === nowTool);
         });
+        menuPanelInitialize();
       }
 
       function setTool(nextTool) {
@@ -856,6 +858,7 @@
           tool = nextTool;
         }
         switchButtonInitialize();
+        menuPanelInitialize();
         return nextTool;
       }
 
@@ -867,8 +870,8 @@
         b.onclick = () => {
           setTool(b.dataset.tool);
           toolSelectButtonInitialize(b.dataset.tool);
-          sizes.hidden = (tool !== 'px');
-          colorsEl.hidden = (tool === 'px');
+
+          menuPanelInitialize();
           setMode(true);
         };
       });

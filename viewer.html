@@ -834,6 +834,17 @@
 
       function switchButtonInitialize() {
         switchToolBtn.textContent = ICON[tool];
+        toolSelectButtonInitialize(tool);
+      }
+
+      function toolIsPen() {
+        return tool === "pen" || tool === "hl";
+      }
+
+      function toolSelectButtonInitialize(nowTool) {
+        document.querySelectorAll('.tool').forEach(x => {
+          x.setAttribute('aria-pressed', x.dataset.tool === nowTool);
+        });
       }
 
       function setTool(nextTool) {
@@ -855,10 +866,7 @@
       document.querySelectorAll('.tool').forEach(b => {
         b.onclick = () => {
           setTool(b.dataset.tool);
-          document.querySelectorAll('.tool').forEach(x => {
-            x.setAttribute('aria-pressed', x === b);
-          });
-
+          toolSelectButtonInitialize(b.dataset.tool);
           sizes.hidden = (tool !== 'px');
           colorsEl.hidden = (tool === 'px');
           setMode(true);

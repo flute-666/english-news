@@ -770,57 +770,8 @@
         ind.style.left = e.clientX + 'px'; ind.style.top = e.clientY + 'px'; ind.style.display = 'block';
       }
 
-
-      var activeTouchPointers = new Set();
-      var tempScrollPhase = null; // null | 'entering' | 'ready' | 'scrolling'
-      var touchedSecondPointer = false;
-      var lastTouchTime = 0;
-
-      function cancelStroke() {
-        if (!cur) return;
-        cur = null;
-        ind.style.display = 'none';
-        redraw();
-      }
-
-      function setTemporaryScrollMode() {
-        cancelStroke();
-        activeTouchPointers.clear();
-        touchedSecondPointer = false;
-        setMode(false);
-        // tempScrollPhase = 'entering';
-        //window.addEventListener('touchend', setMode(true), { once: true });
-      }
-
-      function sleep(ms) {
-        return new Promise(resolve => setTimeout(resolve, ms));
-      }
-
-      function confirmSecondTouch() {
-        touchedSecondPointer = true;
-        cancelStroke();
-      }
-
-      cv.addEventListener('pointerdown', async function (e) {
+      cv.addEventListener('pointerdown', function (e) {
         if (!drawMode) return;
-        
-        touchedSecondPointer = false;
-        const betweenTouches = Date.now() - lastTouchTime;
-        console.log('betweenTouches', betweenTouches);
-        if (betweenTouches < 200) {
-          return;
-        }
-        lastTouchTime = 0;
-
-        cv.addEventListener('pointerdown', confirmSecondTouch, { once: true });
-        await sleep(100);
-        cv.removeEventListener('pointerdown', confirmSecondTouch, { once: true });
-
-        if (touchedSecondPointer) {
-          setTemporaryScrollMode();
-          lastTouchTime = Date.now();
-          return;
-        }
 
         e.preventDefault();
         cv.setPointerCapture(e.pointerId);
@@ -838,7 +789,9 @@
       cv.addEventListener('pointermove', function (e) {
         if (!cur) return;
         var q = pos(e);
-        cur.p.push([q[0], q[1]]); showInd(e); redraw();
+        cur.p.push([q[0], q[1]]);
+        showInd(e);
+        redraw();
       });
 
       function end() {
@@ -848,37 +801,6 @@
       }
       cv.addEventListener('pointerup', end);
       cv.addEventListener('pointercancel', end);
-
-      var trash1 = `
-      function dropTouchPointer(e) {
-        if (e.pointerType === 'touch') activeTouchPointers.delete(e.pointerId);
-      }
-      window.addEventListener('pointerup', dropTouchPointer);
-      window.addEventListener('pointercancel', dropTouchPointer);
-      
-      window.addEventListener('touchstart', function (e) {
-        if (e.target instanceof Element && e.target.closest('.dock, #dictPop')) return;
-        if (drawMode && e.touches.length >= 2) {
-          if (tempScrollPhase !== 'entering') enterTempScroll();
-          return;
-        }
-        if (tempScrollPhase === 'ready') {
-          tempScrollPhase = 'scrolling';
-        }
-      }, { passive: true });
-      
-
-      function onTouchFinish(e) {
-        if (e.touches.length > 0) return;
-        if (tempScrollPhase === 'entering') {
-          tempScrollPhase = 'ready';
-        } else if (tempScrollPhase === 'scrolling') {
-          setMode(true);
-        }
-      }
-      window.addEventListener('touchend', onTouchFinish, { passive: true });
-      window.addEventListener('touchcancel', onTouchFinish, { passive: true });
-      `
 
       var modeBtn = document.getElementById('mode'),
           menuBtn = document.getElementById('menu'),
@@ -890,7 +812,6 @@
       switchButtonInitialize();
 
       function setMode(on) {
-        tempScrollPhase = null;
         drawMode = on; document.body.classList.toggle('draw', on);
         modeBtn.setAttribute('aria-pressed', on);
         modeBtn.textContent = on ? '✏️' : '✋';
